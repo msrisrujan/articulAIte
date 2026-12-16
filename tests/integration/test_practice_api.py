@@ -59,6 +59,13 @@ def test_text_answer_reaches_a_labelled_fixture_report(client):
         if c["score"] is not None:
             assert c["evidence"] and c["evidence"][0]["quote"] in ANSWER
     assert rep["coach"]["headline"].startswith("Sample data")
+    # Quick feedback: the same judgments, picked by code, labelled as sample data too.
+    quick = a["quick"]
+    assert quick["run_id"] == a["evaluation"]["run_id"] and quick["is_fixture"] is True
+    assert not quick["pending"]
+    assert quick["score"]["final"] == rep["score"]["final"] and rep["quick"]["fixes"] == quick["fixes"]
+    assert quick["fixes"], "the sample judges leave room to improve"
+    assert all(f["score"] is None or f["score"] < 8 for f in quick["fixes"])
     s = client.get(f"/api/v1/sessions/{s['id']}").json()
     assert s["turns"][0]["status"] == "EVALUATED"
     assert s["turns"][0]["attempts"][0]["final_score"] == pytest.approx(60.0)

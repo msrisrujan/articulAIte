@@ -1676,6 +1676,7 @@ export interface components {
             /** Input Mode */
             input_mode: string;
             metrics: components["schemas"]["MetricsView"] | null;
+            quick: components["schemas"]["QuickFeedbackView"] | null;
             /** Sample Transcript */
             sample_transcript: boolean;
             /** Status */
@@ -3233,6 +3234,65 @@ export interface components {
             topic: string;
             /** Version */
             version: string;
+        };
+        /**
+         * QuickFeedbackView
+         * @description The main fixes, picked by code from the judges' verified judgments (app.domain.quick).
+         */
+        QuickFeedbackView: {
+            /** Fixes */
+            fixes: components["schemas"]["QuickFixView"][];
+            /** Is Fixture */
+            is_fixture: boolean;
+            keep: components["schemas"]["QuickKeepView"] | null;
+            /** Pending */
+            pending: boolean;
+            /** Run Id */
+            run_id: string;
+            score: components["schemas"]["QuickScoreView"];
+        };
+        /** QuickFixView */
+        QuickFixView: {
+            /** Criterion Id */
+            criterion_id: string;
+            /** Gap */
+            gap: string | null;
+            /** Name */
+            name: string;
+            /** Next Step */
+            next_step: string;
+            /** Score */
+            score: number | null;
+            /** Status */
+            status: string;
+        };
+        /** QuickKeepView */
+        QuickKeepView: {
+            /** Criterion Id */
+            criterion_id: string;
+            /** Name */
+            name: string;
+            /** Quote */
+            quote: string | null;
+            /** Score */
+            score: number;
+        };
+        /** QuickScoreView */
+        QuickScoreView: {
+            /** Applicable Count */
+            applicable_count: number;
+            /** Assessed Count */
+            assessed_count: number;
+            /** Band */
+            band: string | null;
+            /** Cap Applied */
+            cap_applied: boolean;
+            /** Final */
+            final: number | null;
+            /** Published */
+            published: boolean;
+            /** Readiness */
+            readiness: string | null;
         };
         /** Readiness */
         Readiness: {

@@ -53,7 +53,7 @@ test("a disputed score is scored again and the questioned result is kept", async
   await clearData(request);
   await startSession(page, /Technical deep dive/);
   await typeAnswer(page);
-  await expect(page.getByRole("heading", { name: "Feedback" })).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByRole("heading", { name: "Full feedback" })).toBeVisible({ timeout: 45_000 });
 
   const history = page.getByRole("region", { name: "Scoring history" });
   await expect(history.getByRole("row")).toHaveCount(2); // header and the first scoring

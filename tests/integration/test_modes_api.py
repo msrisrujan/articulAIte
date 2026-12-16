@@ -254,6 +254,7 @@ def test_events_are_ordered_resumable_and_carry_no_content(client):
         "question.ready",
         "transcript.ready",
         "job.started",
+        "evaluation.scored",
         "evaluation.ready",
         "report.ready",
         "session.updated",
@@ -261,6 +262,7 @@ def test_events_are_ordered_resumable_and_carry_no_content(client):
         "session.updated",
     ]
     assert evs[1]["turn_id"] == turn["id"] and evs[3]["job_id"] and evs[4]["data"]["run_id"]
+    assert evs[4]["data"]["run_id"] == evs[5]["data"]["run_id"]  # quick feedback, then the full report
     assert [e["data"]["status"] for e in evs if e["type"] == "session.updated"] == [
         "ACTIVE",
         "PAUSED",
@@ -270,10 +272,10 @@ def test_events_are_ordered_resumable_and_carry_no_content(client):
     assert all(set(e) >= {"event_id", "type", "session_id", "sequence", "timestamp", "data"} for e in evs)
     assert raw.startswith("retry: ") and "idempotency" not in raw and turn["question_text"][:30] not in raw
     # A reconnecting client continues after the last event it saw.
-    assert client.get(f"/api/v1/sessions/{sid}").json()["last_event_sequence"] == 9
-    later, _ = events(client, sid, headers={"Last-Event-ID": "6"})
-    assert [e["sequence"] for e in later] == [7, 8, 9]
-    assert [e["sequence"] for e in events(client, sid, after=8)[0]] == [9]
+    assert client.get(f"/api/v1/sessions/{sid}").json()["last_event_sequence"] == 10
+    later, _ = events(client, sid, headers={"Last-Event-ID": "7"})
+    assert [e["sequence"] for e in later] == [8, 9, 10]
+    assert [e["sequence"] for e in events(client, sid, after=8)[0]] == [9, 10]
     assert client.get("/api/v1/sessions/nope/events").status_code == 404
 
 

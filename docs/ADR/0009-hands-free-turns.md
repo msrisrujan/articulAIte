@@ -6,7 +6,7 @@ Date: 2026-12-10 · Status: accepted (built after the owner tried the app on the
 After running 2a and 2b on the Mac, the owner found practice stiff: each answer needs a button to record, another to stop and another to submit. The owner chose hands-free turns over a real-time streaming voice chat, to be built after milestone 3.
 
 ## Decision
-- Hands-free is a setting (`hands_free`, `hands_free_pause_s` from 1.5 to 8 seconds, default 3), switched in Settings or from the session bar. It is stored with the other playback preferences; the browser's own storage keeps only the theme.
+- Hands-free is a setting (`hands_free`, `hands_free_pause_s` from 1.5 to 15 seconds, default 6; a slider in Settings and in the session bar picks 2 to 15 in half seconds), switched in Settings or from the session bar. It is stored with the other playback preferences; the browser's own storage keeps only the theme.
 - With it on, each new question is read aloud with the browser's voices, then the microphone opens by itself. Reading that never starts (no voice installed) is given up after 4 seconds so the microphone is never blocked.
 - End of answer is detected in the browser from the microphone level (Web Audio): the first 400 ms measure the room, sound three times above that (at least 0.01 RMS) counts as speech, and once 600 ms of speech has been heard a silence of the chosen length ends the answer. Nothing is detected on the server and nothing new is sent anywhere.
 - An answer that ends on a pause, or with **I'm done**, is submitted without a button. **Cancel recording** throws it away. If nothing is heard for 15 seconds, nothing is saved.

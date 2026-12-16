@@ -6,6 +6,7 @@ const TYPES = [
   "transcript.ready",
   "metrics.ready",
   "question.ready",
+  "evaluation.scored",
   "evaluation.ready",
   "report.ready",
   "session.updated",

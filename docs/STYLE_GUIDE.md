@@ -70,6 +70,7 @@ Use the shadcn/ui component, never a bare element, for these:
 | Text, number, date, file, check box, radio | `Input` | Check boxes and radios stay native controls in the brand colour. |
 | Long text | `Textarea` | |
 | Choice from a list | `NativeSelect` | A real `<select>`, so keyboard and screen readers behave as the browser does. |
+| A number in a range | `Slider` | A real `<input type="range">` in the brand colour. Show the value beside its label in tabular figures and pass `aria-valuetext` with units. |
 | Status word | `Badge` or `.badge badge-ok/warn/fail` | Always contains the word. |
 | Grouped content | `Card` or `.card` | |
 | Divider | `Separator` | |
@@ -78,7 +79,8 @@ Shared screen patterns have short class names in `styles.css`, each drawn with t
 tokens as the components: `.card`, `.notice` (an info message), `p.error` (an error
 message), `.tag` (an outline badge), `.stack` and `.row` (layout), `ul.cards` (a list of
 cards), `.mode-card` (a selectable card), `dl.tiles` (stat tiles), `.session-bar` (sticky
-session controls), `.confirm` (confirm a destructive action in place) and tables (every
+session controls), `.quick-feedback` (the main fixes, above the full
+report), `.pause-slider` (a labelled slider with its value), `.confirm` (confirm a destructive action in place) and tables (every
 table in a screen gets the shadcn Table look; wide ones go in `.table-scroll`). A link
 placed directly in a `.row` of buttons is drawn as a small outline button.
 

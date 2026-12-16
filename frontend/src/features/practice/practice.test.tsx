@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { App } from "../../app/App";
-import type { AttemptView, ModeView, Report, SessionView } from "../../types/practice";
+import type { AttemptView, ModeView, QuickFeedback, Report, SessionView } from "../../types/practice";
 
 const report: Report = {
   is_fixture: false,
@@ -73,7 +73,16 @@ const modes: ModeView[] = [
     personas: [{ id: "p", label: "Hiring manager" }], presentation: false },
 ];
 
-function attempt(status: string, withReport: boolean): AttemptView {
+const quick = (pending: boolean): QuickFeedback => ({
+  run_id: "r1", is_fixture: false, pending,
+  score: { published: true, final: 59, band: "needs_refinement", readiness: "needs_remediation", cap_applied: true,
+    assessed_count: 8, applicable_count: 8 },
+  fixes: [{ criterion_id: "correctness", name: "Correctness", score: 4, status: "scored",
+    next_step: "Say what the queue really guarantees.", gap: "at-least-once delivery" }],
+  keep: { criterion_id: "structure", name: "Structure", score: 9, quote: "We use an idempotency key." },
+});
+
+function attempt(status: string, withReport: boolean, pendingQuick = false): AttemptView {
   return {
     id: "a1", turn_id: "t1", input_mode: "voice", status, error_code: null, error_message: null,
     audio: { id: "au1", duration_ms: 14000, url: withReport ? "/api/v1/audio/au1" : null, deleted: false },
@@ -95,6 +104,7 @@ function attempt(status: string, withReport: boolean): AttemptView {
       ? { run_id: "r1", status: "completed", is_fixture: false, transcript_id: "tr1", error_code: null, invalidated_reason: null, report: report as unknown as Record<string, unknown> }
       : null,
     evaluation_is_stale: false,
+    quick: withReport ? quick(false) : pendingQuick ? quick(true) : null,
     awaiting_end: false,
     sample_transcript: false,
   };
@@ -118,7 +128,11 @@ function mockApi(overrides: Record<string, () => unknown> = {}) {
       else if (key === "POST /sessions") body = session;
       else if (key === "GET /sessions/s1") body = session;
       else if (key === "POST /turns/t1/attempts/text") body = attempt("EVALUATING", false);
-      else if (key === "GET /attempts/a1") body = attempt(++polls >= 2 ? "EVALUATED" : "EVALUATING", polls >= 2);
+      else if (key === "GET /attempts/a1") {
+        // First the judges finish (quick feedback), then the coach (the full report).
+        polls += 1;
+        body = attempt(polls >= 3 ? "EVALUATED" : "EVALUATING", polls >= 3, polls === 2);
+      }
       else return new Response(JSON.stringify({ code: "not_found", message: "nope", retryable: false, request_id: null }), { status: 404 });
       return new Response(JSON.stringify(body), { status: 200 });
     }),
@@ -160,9 +174,23 @@ describe("practice", () => {
     fireEvent.click(screen.getByRole("button", { name: "Submit answer" }));
     expect(await screen.findByText(/Judges are assessing/)).toBeTruthy();
 
+    // Quick feedback arrives while the full report is still being written.
+    const early = within(await screen.findByRole("region", { name: "Quick feedback" }, { timeout: 4000 }));
+    expect(early.getByText("Full report on its way")).toBeTruthy();
+    expect(early.getByText("Say what the queue really guarantees.")).toBeTruthy();
+    expect(early.getByText("4 / 10")).toBeTruthy();
+    expect(screen.getByText(/Quick feedback is ready. The coach is writing the full report/)).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Full feedback" })).toBeNull();
+
     // Score, cap and coverage are stated in words, not by colour alone.
-    expect(await screen.findByText("59.0", {}, { timeout: 4000 })).toBeTruthy();
-    expect(screen.getByText("Needs remediation")).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Full feedback" }, { timeout: 4000 })).toBeTruthy();
+    // The quick view stays on top and links down to the full feedback.
+    const done = within(screen.getByRole("region", { name: "Quick feedback" }));
+    expect(done.queryByText("Full report on its way")).toBeNull();
+    expect(done.getByRole("link", { name: "Full feedback" }).getAttribute("href")).toBe("#full-feedback");
+    expect(done.getByText("Structure")).toBeTruthy();
+    expect(screen.getAllByText("59.0").length).toBe(2);
+    expect(screen.getAllByText("Needs remediation").length).toBe(2);
     expect(screen.getByText(/Capped at 59.0/)).toBeTruthy();
     expect(screen.getByText(/uncapped score\s+72.0/)).toBeTruthy();
     expect(screen.getByText(/Coverage 100% of rubric weight \(8 of 8 criteria\s+assessed\)/)).toBeTruthy();

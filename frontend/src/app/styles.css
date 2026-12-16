@@ -398,6 +398,29 @@
     @apply inline-flex items-center rounded-full border bg-background px-2.5 py-0.5 text-xs font-semibold tabular-nums;
   }
 
+  /* Pause slider (hands-free): label and live value above a native range */
+  .pause-slider {
+    @apply grid w-full max-w-md gap-2;
+  }
+  .pause-slider-head {
+    @apply flex items-baseline justify-between gap-3;
+  }
+  .pause-slider-head label {
+    @apply m-0 font-medium;
+  }
+  .pause-slider-value {
+    @apply text-sm font-semibold tabular-nums;
+  }
+  .pause-slider-scale {
+    @apply flex justify-between gap-3 text-xs;
+  }
+  .pause-slider.compact {
+    @apply w-56 max-w-full gap-1;
+  }
+  .pause-slider.compact .pause-slider-head label {
+    @apply text-sm font-normal;
+  }
+
   /* Form groups */
   label.check,
   label.inline-label {
@@ -512,6 +535,35 @@
   }
   .time {
     @apply font-mono text-xs tabular-nums;
+  }
+
+  /* Quick feedback: the main fixes, shown before the full report */
+  .quick-feedback {
+    @apply border-brand/25;
+  }
+  .quick-head {
+    @apply flex flex-wrap items-center justify-between gap-2;
+  }
+  .quick-head h2 {
+    @apply m-0;
+  }
+  .quick-score {
+    @apply my-3 flex flex-wrap items-baseline gap-2;
+  }
+  .quick-score-number {
+    @apply text-3xl leading-none font-semibold tracking-tight tabular-nums;
+  }
+  .quick-feedback h3 {
+    @apply mt-4 mb-2;
+  }
+  ol.quick-list {
+    @apply m-0 grid gap-3 pl-5;
+  }
+  ol.quick-list li::marker {
+    @apply font-semibold text-brand;
+  }
+  ol.quick-list p {
+    @apply my-0.5;
   }
 
   /* Report */

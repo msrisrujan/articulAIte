@@ -66,7 +66,7 @@ test("knowledge base: import, review, approve, search, feedback that links its s
   });
   await page.goto(`/practice/${session.id}`);
   await typeAnswer(page);
-  await expect(page.getByRole("heading", { name: "Feedback" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Full feedback" })).toBeVisible();
   const claims = page.getByRole("region", { name: "Claims checked" });
   await expect(claims.getByText("Supported:")).toBeVisible();
   await expect(claims.getByText("Not verified:")).toBeVisible();
@@ -93,7 +93,7 @@ test("knowledge base: import, review, approve, search, feedback that links its s
   await expect(page.getByText(/relied on a source you have since deleted/)).toBeVisible();
   await page.getByRole("button", { name: "Score this answer again" }).click();
   await expect(page.getByText(/relied on a source you have since deleted/)).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Feedback" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Full feedback" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Claims checked" }).getByText("Supported:")).toHaveCount(0);
 });
 

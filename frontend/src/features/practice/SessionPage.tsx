@@ -18,6 +18,8 @@ import { ComparisonTable } from "./ComparisonTable";
 import { MetricsTable } from "./MetricsTable";
 import { ScoringHistory } from "./ScoringHistory";
 import { ReportView } from "./ReportView";
+import { QuickFeedback } from "./QuickFeedback";
+import { PauseSlider, secondsText } from "./PauseSlider";
 import { TranscriptPanel } from "./TranscriptPanel";
 import { one } from "./format";
 import { clock } from "./useRecorder";
@@ -176,7 +178,7 @@ export function SessionPage() {
   // Hands-free (Settings > Hands-free conversation): read the question, then listen by
   // itself, end the answer on a pause, and move on when feedback is held for the end.
   const handsFree = playback?.hands_free ?? false;
-  const pauseMs = Math.round((playback?.hands_free_pause_s ?? 3) * 1000);
+  const pauseMs = Math.round((playback?.hands_free_pause_s ?? 6) * 1000);
   const autoStop = useMemo(() => (handsFree ? { pauseMs, noSpeechMs: 15_000 } : null), [handsFree, pauseMs]);
   const [listenFor, setListenFor] = useState<string | null>(null);
   const advancedFrom = useRef<string | null>(null);
@@ -266,6 +268,16 @@ export function SessionPage() {
         setListenFor(null);
       }
     }, "Could not change hands-free mode.");
+
+  // The pause length is the same setting as in Settings; a change applies to the next answer.
+  const setPause = async (seconds: number) => {
+    try {
+      const saved = await apiPut<SettingsView>("/settings", { hands_free_pause_s: seconds });
+      setPlayback(saved.playback);
+    } catch (e) {
+      setError(message(e, "Could not change the pause length."));
+    }
+  };
 
   const skipTurn = () =>
     guard(async () => {
@@ -389,6 +401,9 @@ export function SessionPage() {
             Hands-free
           </label>
         )}
+        {(active || paused) && playback && handsFree && (
+          <PauseSlider compact label="Pause" value={playback.hands_free_pause_s} onSave={setPause} />
+        )}
         {completed && <Link to={`/reports/${session.id}`}>Session report</Link>}
       </div>
       {handsFree && active && (
@@ -401,7 +416,7 @@ export function SessionPage() {
                 ? "Hands-free: saving your answer."
                 : heldAnswerSaved && session.next_kind === null
                   ? "Hands-free: that was the last question. Finish the session when you are ready."
-                  : `Hands-free: answer when the question has been read; a pause of ${pauseMs / 1000} seconds ends your answer.`}
+                  : `Hands-free: answer when the question has been read; a pause of ${secondsText(pauseMs / 1000)} ends your answer.`}
         </p>
       )}
 
@@ -454,8 +469,18 @@ export function SessionPage() {
       )}
 
       <p aria-live="polite" className={busy ? "notice" : "sr-only"}>
-        {busy && shown ? STATUS_TEXT[shown.status] : settled ? "Processing finished." : ""}
+        {busy && shown
+          ? shown.status === "EVALUATING" && shown.quick?.pending
+            ? "Quick feedback is ready. The coach is writing the full report…"
+            : STATUS_TEXT[shown.status]
+          : settled
+            ? "Processing finished."
+            : ""}
       </p>
+
+      {shown?.quick && !deferred && (
+        <QuickFeedback quick={shown.quick} fullFeedbackShown={Boolean(report)} />
+      )}
 
       {skipped && <p className="notice">You skipped this question.</p>}
 
@@ -522,7 +547,7 @@ export function SessionPage() {
 
       {report && shown && !deferred && (
         <>
-          <h2>Feedback</h2>
+          <h2 id="full-feedback">Full feedback</h2>
           {shown.evaluation_is_stale && (
             <div className="notice" role="note">
               <p>You corrected the transcript after this feedback was produced.</p>

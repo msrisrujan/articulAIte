@@ -256,6 +256,52 @@ def test_0006_adds_studio_columns_and_tables_without_touching_runs(tmp_path: Pat
     assert con.execute("select id from turn order by id").fetchall() == [("t1",), ("t2",)]
 
 
+def test_0008_adds_quick_feedback_without_touching_runs(tmp_path: Path) -> None:
+    """``evaluation_run`` is the parent of results, claims and reports: 0008 only adds a column."""
+    db = tmp_path / "articulaite.sqlite3"
+    migrate_to(db, "0007")
+    con = sqlite3.connect(db)
+    con.execute("pragma foreign_keys=on")
+    _seed_practice_rows(con)
+    con.execute("insert into rubric(id, name) values ('technical','Technical')")
+    con.execute(
+        "insert into rubric_version(id, rubric_id, semver, status, definition_json, hash)"
+        " values ('rv1','technical','0.1.0','draft','{}','h')"
+    )
+    con.execute(
+        "insert into evaluation_run(id, attempt_id, rubric_version_id, prompt_version, status, is_fixture,"
+        " final_score, created_at) values ('r1','a1','rv1','p','completed',0,61.5,'2026-12-10')"
+    )
+    con.execute(
+        "insert into criterion_result(id, run_id, criterion_id, score, status, rationale, evidence_ids_json,"
+        " missing_json, action, quality) values ('cr1','r1','depth',6,'scored','','[]','[]','','high')"
+    )
+    con.execute(
+        "insert into report(id, run_id, version, content_json, created_at)"
+        " values ('rep1','r1',1,'{}','2026-12-10')"
+    )
+    con.commit()
+    con.close()
+    migrate_to(db, "0008")
+    con = sqlite3.connect(db)
+    assert con.execute("select id, final_score, quick_json from evaluation_run").fetchall() == [
+        ("r1", 61.5, None)
+    ]
+    assert con.execute("select id from criterion_result").fetchall() == [("cr1",)]
+    assert con.execute("select id from report").fetchall() == [("rep1",)]
+    con.execute("update evaluation_run set quick_json = '{}' where id = 'r1'")
+    con.commit()
+    con.close()
+    migrate_to(db, "0007", down=True)
+    con = sqlite3.connect(db)
+    assert "quick_json" not in {r[1] for r in con.execute("pragma table_info(evaluation_run)")}
+    assert con.execute("select id, final_score from evaluation_run").fetchall() == [("r1", 61.5)]
+    assert con.execute("select id from criterion_result").fetchall() == [("cr1",)]
+    assert con.execute("select id from report").fetchall() == [("rep1",)]
+    assert con.execute("select id from attempt").fetchall() == [("a1",)]
+    con.close()
+
+
 def test_the_models_and_the_migrated_schema_have_the_same_columns(tmp_path: Path) -> None:
     """A column added to a model without a migration (or the other way round) fails here."""
     from app.db.models import Base

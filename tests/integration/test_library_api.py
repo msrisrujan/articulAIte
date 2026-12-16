@@ -225,6 +225,7 @@ def test_purge_needs_the_exact_phrase_and_keeps_settings_and_usage(client, facto
 def test_settings_are_editable_validated_and_survive_a_restart(client, settings):
     before = client.get("/api/v1/settings").json()
     assert before["usage_caps"]["session_usd_estimate"] == 2.0 and before["audio_retention_days"] is None
+    assert before["playback"]["hands_free_pause_s"] == 6.0  # long enough to think mid-answer
     assert before["speech"] == {
         "provider": "faster_whisper",
         "model": "small.en",
@@ -272,6 +273,7 @@ def test_settings_are_editable_validated_and_survive_a_restart(client, settings)
         {"tts_rate": 5},
         {"hands_free_pause_s": 0.5},  # would end an answer at every breath
         {"hands_free_pause_s": 30},
+        {"hands_free_pause_s": 15.5},  # the slider stops at 15
         {"voice_engine": "cloud"},
         {"tts_kokoro_voice": "zz_nobody"},  # not one of the natural voices
         {"tts_kokoro_voice": "../x"},

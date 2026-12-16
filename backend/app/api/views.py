@@ -144,6 +144,52 @@ class EvaluationView(BaseModel):
     report: dict[str, Any] | None
 
 
+class QuickScoreView(BaseModel):
+    published: bool
+    final: float | None  # None unless the overall score is published
+    band: str | None
+    readiness: str | None
+    cap_applied: bool
+    assessed_count: int
+    applicable_count: int
+
+
+class QuickFixView(BaseModel):
+    criterion_id: str
+    name: str
+    score: int | None  # None: a required criterion with no evidence in the answer
+    status: str
+    next_step: str  # the judge's own "next time" line, or the first thing it found missing
+    gap: str | None
+
+
+class QuickKeepView(BaseModel):
+    criterion_id: str
+    name: str
+    score: int
+    quote: str | None  # a quote the app verified in the answer
+
+
+class QuickFeedbackView(BaseModel):
+    """The main fixes, picked by code from the judges' verified judgments (app.domain.quick)."""
+
+    run_id: str
+    is_fixture: bool
+    pending: bool  # the judges are done and the full report is still being written
+    score: QuickScoreView
+    fixes: list[QuickFixView]
+    keep: QuickKeepView | None
+
+
+def _quick(run_id: str, data: Any, *, pending: bool) -> QuickFeedbackView | None:
+    if not isinstance(data, dict):
+        return None
+    try:
+        return QuickFeedbackView.model_validate({**data, "run_id": run_id, "pending": pending})
+    except ValueError:
+        return None  # an older or damaged record: the full report still stands
+
+
 class AttemptView(BaseModel):
     id: str
     turn_id: str
@@ -157,6 +203,9 @@ class AttemptView(BaseModel):
     metrics: MetricsView | None
     evaluation: EvaluationView | None
     evaluation_is_stale: bool  # the transcript was corrected after the last evaluation
+    # Quick feedback: from the run being written while the coach works, else from the latest
+    # report. Never set while the session holds its feedback for the end.
+    quick: QuickFeedbackView | None
     awaiting_end: bool  # saved in a feedback-at-the-end session; evaluated when it finishes
     sample_transcript: bool  # transcript came from the test speech provider, not the recording
 
@@ -251,6 +300,19 @@ def attempt_view(db: Session, attempt: Attempt) -> AttemptView:
     sample = (quality.get("stt") or {}).get("provider") == FIXTURE_PROVIDER
     if deferred:
         mrun = None  # delivery measurements are part of the feedback held until the end
+    quick: QuickFeedbackView | None = None
+    if not deferred:
+        if attempt.status == "EVALUATING":
+            live = db.scalar(
+                select(EvaluationRun)
+                .where(EvaluationRun.attempt_id == attempt.id, EvaluationRun.status == "running")
+                .order_by(EvaluationRun.created_at.desc(), EvaluationRun.id)
+                .limit(1)
+            )
+            if live is not None:
+                quick = _quick(live.id, live.quick_json, pending=True)
+        if quick is None and run is not None and report is not None:
+            quick = _quick(run.id, report.content_json.get("quick"), pending=False)
     return AttemptView(
         id=attempt.id,
         turn_id=attempt.turn_id,
@@ -301,6 +363,7 @@ def attempt_view(db: Session, attempt: Attempt) -> AttemptView:
         if run
         else None,
         evaluation_is_stale=bool(run and transcript and run.transcript_id != transcript.id),
+        quick=quick,
         awaiting_end=deferred and attempt.status == "TRANSCRIBED" and not attempt.error_code,
         sample_transcript=sample,
     )
