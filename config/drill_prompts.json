@@ -1,0 +1,210 @@
+{
+  "version": "0.1.0",
+  "status": "draft",
+  "notes": "Original, generic prompts for the articulation trainer. Draft for review. They are app-chosen text: a prompt from this deck may be read aloud and sent to the judges with an answer.",
+  "categories": {
+    "opinion": "Take a position",
+    "explain": "Explain clearly",
+    "persuade": "Persuade",
+    "story": "Tell a story",
+    "decide": "Make a decision",
+    "update": "Brief or update"
+  },
+  "prompts": [
+    {
+      "id": "opinion-01",
+      "category": "opinion",
+      "text": "Should every team keep a written decision log? Take a side."
+    },
+    {
+      "id": "opinion-02",
+      "category": "opinion",
+      "text": "Is it better to be early with an imperfect plan or late with a complete one?"
+    },
+    {
+      "id": "opinion-03",
+      "category": "opinion",
+      "text": "Remote work makes teams better, worse or neither. Pick one and defend it."
+    },
+    {
+      "id": "opinion-04",
+      "category": "opinion",
+      "text": "Should meetings without a written agenda be cancelled?"
+    },
+    {
+      "id": "opinion-05",
+      "category": "opinion",
+      "text": "What is one widely accepted piece of career advice you disagree with?"
+    },
+    {
+      "id": "opinion-06",
+      "category": "opinion",
+      "text": "Are generalists or specialists more valuable over a long career?"
+    },
+    {
+      "id": "opinion-07",
+      "category": "opinion",
+      "text": "Should people be measured on effort or on results?"
+    },
+    {
+      "id": "opinion-08",
+      "category": "opinion",
+      "text": "Is it ever right to ship something you know is not finished?"
+    },
+    {
+      "id": "explain-01",
+      "category": "explain",
+      "text": "Explain a concept from your field to a smart twelve-year-old."
+    },
+    {
+      "id": "explain-02",
+      "category": "explain",
+      "text": "Explain why some projects slip even when everyone works hard."
+    },
+    {
+      "id": "explain-03",
+      "category": "explain",
+      "text": "Explain what makes a good handover from one owner to another."
+    },
+    {
+      "id": "explain-04",
+      "category": "explain",
+      "text": "Explain the difference between being busy and being effective."
+    },
+    {
+      "id": "explain-05",
+      "category": "explain",
+      "text": "Explain how you decide what not to do this week."
+    },
+    {
+      "id": "explain-06",
+      "category": "explain",
+      "text": "Explain a tool you use every day to someone who has never seen it."
+    },
+    {
+      "id": "explain-07",
+      "category": "explain",
+      "text": "Explain why trust takes longer to build than to lose."
+    },
+    {
+      "id": "persuade-01",
+      "category": "persuade",
+      "text": "Convince a skeptical colleague to try your favourite way of running meetings."
+    },
+    {
+      "id": "persuade-02",
+      "category": "persuade",
+      "text": "Make the case for a four-day working week to a cost-focused finance lead."
+    },
+    {
+      "id": "persuade-03",
+      "category": "persuade",
+      "text": "Persuade a team to delete something they built but no longer use."
+    },
+    {
+      "id": "persuade-04",
+      "category": "persuade",
+      "text": "Ask a busy executive for thirty minutes of their time next week."
+    },
+    {
+      "id": "persuade-05",
+      "category": "persuade",
+      "text": "Convince a friend to start a habit you think would help them."
+    },
+    {
+      "id": "persuade-06",
+      "category": "persuade",
+      "text": "Make the case for investing in documentation before the next release."
+    },
+    {
+      "id": "story-01",
+      "category": "story",
+      "text": "Tell the story of a time a plan fell apart and what you did next."
+    },
+    {
+      "id": "story-02",
+      "category": "story",
+      "text": "Describe a moment when someone changed your mind."
+    },
+    {
+      "id": "story-03",
+      "category": "story",
+      "text": "Tell the story of the best manager or teacher you ever had, in one minute."
+    },
+    {
+      "id": "story-04",
+      "category": "story",
+      "text": "Describe a small decision that turned out to matter a lot."
+    },
+    {
+      "id": "story-05",
+      "category": "story",
+      "text": "Tell the story of a mistake you are glad you made."
+    },
+    {
+      "id": "story-06",
+      "category": "story",
+      "text": "Describe a time you had to say no to someone important."
+    },
+    {
+      "id": "decide-01",
+      "category": "decide",
+      "text": "You have budget for one: more people or better tools. Choose and explain."
+    },
+    {
+      "id": "decide-02",
+      "category": "decide",
+      "text": "Two good candidates, one role. How do you decide?"
+    },
+    {
+      "id": "decide-03",
+      "category": "decide",
+      "text": "A key project is three weeks late. Do you cut scope or move the date?"
+    },
+    {
+      "id": "decide-04",
+      "category": "decide",
+      "text": "Your team disagrees on an approach and you must decide today. What do you do?"
+    },
+    {
+      "id": "decide-05",
+      "category": "decide",
+      "text": "A customer asks for a feature that only they will use. Yes or no?"
+    },
+    {
+      "id": "decide-06",
+      "category": "decide",
+      "text": "Should you fix the old system or replace it? Walk through how you decide."
+    },
+    {
+      "id": "update-01",
+      "category": "update",
+      "text": "Give a sixty-second status update on something you are working on."
+    },
+    {
+      "id": "update-02",
+      "category": "update",
+      "text": "Tell your manager about a risk they have not seen yet."
+    },
+    {
+      "id": "update-03",
+      "category": "update",
+      "text": "Summarise last week for someone who was away, in under a minute."
+    },
+    {
+      "id": "update-04",
+      "category": "update",
+      "text": "Introduce yourself to a new senior stakeholder."
+    },
+    {
+      "id": "update-05",
+      "category": "update",
+      "text": "Announce a change your audience will not like."
+    },
+    {
+      "id": "update-06",
+      "category": "update",
+      "text": "Thank someone publicly for work that others did not notice."
+    }
+  ]
+}

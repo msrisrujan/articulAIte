@@ -1,0 +1,630 @@
+/*
+ * ArticulAIte: design tokens and base styles.
+ * The style guide is docs/STYLE_GUIDE.md. Components are shadcn/ui (src/components/ui).
+ * Fonts are bundled with the app (the page policy allows fonts from this app only).
+ */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+/* The theme switch sets data-theme on <html>; `dark:` utilities follow it. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --radius: 0.625rem;
+
+  /* Surfaces: cool zinc neutrals. */
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.17 0.006 285.9);
+  --canvas: oklch(0.975 0.002 286); /* behind the sidebar and the content panel */
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.17 0.006 285.9);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.17 0.006 285.9);
+
+  /* Ink: the one dark colour for primary actions. */
+  --primary: oklch(0.21 0.006 285.9);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.967 0.001 286.4);
+  --secondary-foreground: oklch(0.21 0.006 285.9);
+  --muted: oklch(0.967 0.001 286.4);
+  --muted-foreground: oklch(0.5 0.016 286); /* 5.6:1 on white, 5.1:1 on muted */
+  --accent: oklch(0.955 0.003 286.4);
+  --accent-foreground: oklch(0.21 0.006 285.9);
+  --border: oklch(0.92 0.004 286.3);
+  --input: oklch(0.88 0.006 286.3);
+
+  /* Brand: one indigo for focus, selection, links, charts and the current page. */
+  --brand: oklch(0.511 0.23 277); /* 6.3:1 on white */
+  --brand-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.585 0.22 277);
+
+  /* Status colours always come with a word. Each is 4.5:1 or more on its tinted badge. */
+  --success: oklch(0.48 0.11 165);
+  --warning: oklch(0.52 0.15 50);
+  --destructive: oklch(0.505 0.213 27.5);
+  --destructive-foreground: oklch(0.985 0 0);
+
+  --sidebar: var(--canvas);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-accent: oklch(0.93 0.004 286.3);
+
+  --series-1: var(--brand); /* chart line: 3:1 or more against every surface it sits on */
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --background: oklch(0.165 0.005 285.9);
+  --foreground: oklch(0.975 0 0);
+  --canvas: oklch(0.125 0.004 285.9);
+  --card: oklch(0.205 0.006 285.9);
+  --card-foreground: oklch(0.975 0 0);
+  --popover: oklch(0.205 0.006 285.9);
+  --popover-foreground: oklch(0.975 0 0);
+  --primary: oklch(0.94 0.003 286.3);
+  --primary-foreground: oklch(0.21 0.006 285.9);
+  --secondary: oklch(0.274 0.006 286);
+  --secondary-foreground: oklch(0.975 0 0);
+  --muted: oklch(0.274 0.006 286);
+  --muted-foreground: oklch(0.735 0.014 286);
+  --accent: oklch(0.274 0.006 286);
+  --accent-foreground: oklch(0.975 0 0);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 16%);
+  --brand: oklch(0.72 0.16 277);
+  --brand-foreground: oklch(0.17 0.006 285.9);
+  --ring: oklch(0.68 0.17 277);
+  --success: oklch(0.78 0.15 163);
+  --warning: oklch(0.83 0.16 84);
+  --destructive: oklch(0.72 0.17 22);
+  --destructive-foreground: oklch(0.17 0.006 285.9);
+  --sidebar: var(--canvas);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-accent: oklch(0.235 0.006 285.9);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-canvas: var(--canvas);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+}
+
+/* ------------------------------------------------------------------ base */
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    @apply bg-canvas font-sans text-foreground antialiased;
+    font-feature-settings: "ss01", "cv11";
+    line-height: 1.55;
+  }
+  body {
+    @apply min-h-svh bg-canvas;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* Form controls draw their own ring instead. */
+  :is(input, select, textarea, button):focus-visible {
+    outline: none;
+  }
+  input[type="checkbox"]:focus-visible,
+  input[type="radio"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--brand) 22%, transparent);
+  }
+
+  /* Reading flow inside a screen. :where() keeps these easy to override. */
+  :where(#main) h1 {
+    @apply mb-6 text-[1.75rem] leading-tight font-semibold tracking-tight text-balance;
+  }
+  :where(#main) h2 {
+    @apply mt-10 mb-3 text-lg leading-snug font-semibold tracking-tight;
+  }
+  :where(#main) h3 {
+    @apply mt-6 mb-2 text-base font-semibold;
+  }
+  :where(#main) h4 {
+    @apply mt-4 mb-1 text-sm font-semibold;
+  }
+  :where(#main) :is(p, dl, figure, table, pre, blockquote) {
+    margin-block: 0.6rem;
+  }
+  :where(#main) :where(ul, ol):not([class]) {
+    @apply my-3 space-y-1.5 pl-5;
+  }
+  :where(#main) ul:not([class]) {
+    list-style: disc;
+  }
+  :where(#main) ol:not([class]) {
+    list-style: decimal;
+  }
+  :where(#main) li::marker {
+    color: var(--muted-foreground);
+  }
+  :where(#main) a:not([data-slot]) {
+    @apply font-medium text-brand underline decoration-brand/35 underline-offset-4 transition-colors hover:decoration-brand;
+  }
+  :where(#main) code {
+    @apply rounded bg-muted px-1 py-0.5 font-mono text-[0.85em];
+  }
+  :where(#main) small {
+    @apply text-muted-foreground;
+  }
+  label {
+    @apply grid gap-1.5 text-sm font-medium;
+  }
+  fieldset {
+    @apply min-w-0;
+  }
+  legend {
+    @apply text-sm font-semibold;
+  }
+  details > summary {
+    @apply cursor-pointer text-sm font-medium select-none hover:text-foreground;
+  }
+  details > summary + * {
+    margin-top: 0.5rem;
+  }
+  kbd {
+    @apply ml-1 inline-flex h-5 items-center rounded border border-current/25 px-1.5 font-mono text-[0.7rem] font-medium opacity-80;
+  }
+  audio {
+    @apply my-2 w-full max-w-xl;
+  }
+  :where(#main) pre {
+    @apply overflow-x-auto rounded-lg border bg-muted px-4 py-3 font-mono text-[0.8rem] leading-relaxed;
+  }
+  hr {
+    @apply my-6 border-border;
+  }
+}
+
+/* --------------------------------------------- shared screen patterns
+ * Screens use these short class names for repeated patterns. Each one is drawn with the
+ * same tokens as the shadcn/ui components, so a raw element and a component look alike.
+ */
+@layer components {
+  .skip-link {
+    @apply fixed top-3 -left-[999px] z-50 rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground shadow-lg focus:left-3;
+  }
+
+  /* Text */
+  .muted {
+    @apply text-muted-foreground;
+  }
+  .label {
+    @apply mt-2 mb-0.5 font-medium;
+  }
+  span.label {
+    @apply mt-0 mb-0;
+  }
+  .pre {
+    white-space: pre-wrap;
+  }
+  .clamp {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .quote {
+    @apply my-2 border-l-2 border-brand/40 pl-3 text-foreground/90 italic;
+  }
+  .item-title {
+    @apply m-0 mb-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.95rem] font-semibold;
+  }
+
+  /* Messages: shadcn Alert look */
+  .notice:empty {
+    @apply m-0 border-0 p-0;
+  }
+  .notice {
+    @apply relative my-3 rounded-lg border border-brand/25 bg-brand/[0.06] px-4 py-3 text-sm leading-relaxed text-foreground;
+  }
+  .error {
+    @apply text-destructive;
+  }
+  p.error,
+  div.error {
+    @apply my-3 rounded-lg border border-destructive/30 bg-destructive/[0.07] px-4 py-3 text-sm font-medium;
+  }
+  p.error:empty {
+    @apply hidden;
+  }
+
+  /* Layout */
+  .stack {
+    @apply grid max-w-2xl gap-4;
+  }
+  .stack > [data-slot="button"],
+  .stack > .row {
+    justify-self: start;
+  }
+  .stack.wide {
+    @apply max-w-3xl;
+  }
+  .row {
+    @apply flex flex-wrap items-center gap-2;
+  }
+  /* A link among buttons is an action: draw it as a small outline button. */
+  :where(#main) .row > a:not([data-slot]) {
+    @apply inline-flex h-8 items-center rounded-md border bg-background px-3 text-sm font-medium text-foreground no-underline shadow-xs transition-colors hover:bg-accent dark:border-input dark:bg-input/30 dark:hover:bg-input/50;
+  }
+  .actions {
+    @apply mt-8 border-t pt-5;
+  }
+  .filters {
+    @apply mb-5 flex flex-wrap items-end gap-3;
+  }
+  .table-scroll {
+    @apply overflow-x-auto rounded-lg;
+  }
+  .stale {
+    @apply opacity-55 transition-opacity;
+  }
+
+  /* Card: shadcn Card */
+  .card {
+    @apply my-4 rounded-xl border bg-card p-5 text-card-foreground shadow-xs;
+  }
+  .card > :first-child {
+    margin-top: 0;
+  }
+  .card > :last-child {
+    margin-bottom: 0;
+  }
+  .card.question {
+    @apply border-brand/25 bg-gradient-to-b from-brand/[0.05] to-card to-60%;
+  }
+  .card.question h2 {
+    @apply mt-0 text-xl leading-snug font-semibold tracking-tight text-pretty;
+  }
+  /* Articulation trainer: the prompt being drawn, and an answer structure's steps. */
+  .drill-prompt {
+    @apply mt-2 mb-3 text-lg leading-snug font-semibold tracking-tight text-pretty;
+  }
+  ol.drill-steps {
+    @apply m-0 grid gap-1.5 pl-5;
+  }
+  ol.drill-steps li::marker {
+    @apply font-semibold text-brand;
+  }
+  :is(ul, ol).cards {
+    @apply m-0 grid list-none gap-3 p-0;
+  }
+  :is(ul, ol).cards > li {
+    @apply rounded-xl border bg-card px-5 py-4 text-card-foreground shadow-xs transition-colors;
+  }
+  :is(ul, ol).cards > li p {
+    @apply my-1;
+  }
+  :is(ul, ol).cards > li h3 {
+    @apply mt-0;
+  }
+
+  /* Lists */
+  :is(ul, ol).plain {
+    @apply m-0 list-none p-0;
+  }
+  ol.turn-list {
+    @apply grid list-decimal gap-1 pl-6;
+  }
+  ul.evidence {
+    @apply my-1 list-disc pl-5 text-sm;
+  }
+  ol.parts {
+    @apply grid gap-2;
+  }
+  ol.parts > li.part {
+    @apply rounded-lg border bg-card px-4 py-2.5 transition-shadow;
+  }
+  ol.parts > li.part.highlight {
+    @apply border-brand ring-2 ring-brand/30;
+  }
+  ol.parts > li.part p {
+    @apply my-0.5;
+  }
+  dl.facts {
+    @apply mt-2 grid gap-0.5;
+  }
+  dl.facts dt {
+    @apply text-sm font-medium text-muted-foreground;
+  }
+  dl.facts dd {
+    @apply m-0 mb-2;
+  }
+
+  /* Badges: shadcn Badge */
+  .tag {
+    @apply inline-flex items-center rounded-full border bg-background px-2 py-0.5 text-xs font-medium whitespace-nowrap text-foreground/80;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap;
+  }
+  .badge-ok {
+    @apply border-success/30 bg-success/10 text-success;
+  }
+  .badge-warn {
+    @apply border-warning/30 bg-warning/10 text-warning;
+  }
+  .badge-fail {
+    @apply border-destructive/30 bg-destructive/10 text-destructive;
+  }
+  .badge-not,
+  .badge-not_configured {
+    @apply bg-muted text-muted-foreground;
+  }
+  .score-chip {
+    @apply inline-flex items-center rounded-full border bg-background px-2.5 py-0.5 text-xs font-semibold tabular-nums;
+  }
+
+  /* Form groups */
+  label.check,
+  label.inline-label {
+    @apply flex items-center gap-2 font-normal;
+  }
+  fieldset.modes {
+    @apply m-0 mb-3 flex flex-wrap gap-4 border-0 p-0;
+  }
+  fieldset.modes legend,
+  fieldset.mode-list legend {
+    @apply mb-2 p-0;
+  }
+  fieldset.modes label {
+    @apply flex items-center gap-2 font-normal;
+  }
+  fieldset.mode-list {
+    @apply m-0 grid gap-2 border-0 p-0 sm:grid-cols-2;
+  }
+  .mode-card {
+    @apply flex cursor-pointer items-start gap-3 rounded-xl border bg-card px-4 py-3 font-normal shadow-xs transition-[border-color,box-shadow,background-color] hover:border-foreground/20;
+  }
+  .mode-card.selected {
+    @apply border-brand bg-brand/[0.04] ring-1 ring-brand;
+  }
+  .mode-card input {
+    @apply mt-1;
+  }
+  fieldset.plain-fieldset {
+    @apply m-0 max-w-none rounded-xl border bg-card p-4;
+  }
+  fieldset.plain-fieldset legend {
+    @apply px-1;
+  }
+
+  /* Confirm-in-place for destructive actions */
+  .confirm {
+    @apply grid max-w-2xl gap-3 rounded-xl border border-destructive/40 bg-destructive/[0.04] px-4 py-3;
+  }
+  .confirm p {
+    @apply m-0;
+  }
+  .confirm .confirm-question {
+    @apply grid gap-2 text-sm;
+  }
+
+  /* Tables: shadcn Table */
+  :where(#main) table {
+    @apply my-3 w-full caption-bottom border-collapse text-sm;
+  }
+  table caption:not(.sr-only) {
+    @apply caption-top pb-2 text-left text-sm font-semibold text-foreground;
+  }
+  :where(#main) table :is(th, td) {
+    @apply border-b px-3 py-2.5 text-left align-top;
+  }
+  :where(#main) table thead th {
+    @apply h-10 py-0 align-middle text-xs font-medium tracking-wide text-muted-foreground uppercase;
+  }
+  :where(#main) table tbody tr {
+    @apply transition-colors hover:bg-muted/50;
+  }
+  :where(#main) table tbody tr:last-child :is(th, td) {
+    @apply border-b-0;
+  }
+  table.data :is(th, td) {
+    font-weight: 400;
+  }
+  table.data tbody th,
+  table.checks tbody th {
+    @apply font-medium;
+  }
+  table.data.topics {
+    @apply min-w-[600px] table-fixed;
+  }
+  table.data.topics th:first-child {
+    width: 34%;
+  }
+  table.checks .usual {
+    @apply mt-0.5 block text-xs;
+  }
+  .table-scroll > table {
+    @apply my-0;
+  }
+  .table-scroll {
+    @apply my-3 border bg-card shadow-xs;
+  }
+
+  /* Session */
+  .session-bar {
+    @apply sticky top-0 z-10 my-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border bg-card/90 px-4 py-2.5 shadow-xs backdrop-blur supports-[backdrop-filter]:bg-card/75;
+  }
+  .session-bar > span {
+    flex: 1 1 260px;
+  }
+  .rec-dot {
+    @apply mr-1.5 inline-block size-2.5 animate-pulse rounded-full bg-destructive align-middle motion-reduce:animate-none;
+  }
+  .rec-status {
+    @apply text-sm font-medium;
+  }
+  ol.transcript {
+    @apply grid list-none gap-1 p-0;
+  }
+  ol.transcript li {
+    @apply grid grid-cols-[3.75rem_1fr] gap-2 rounded-md px-2 py-1 leading-relaxed;
+  }
+  ol.transcript li.highlight {
+    @apply bg-brand/10 ring-2 ring-brand/50;
+  }
+  ol.transcript li > :only-child {
+    grid-column: 2;
+  }
+  .time {
+    @apply font-mono text-xs tabular-nums;
+  }
+
+  /* Report */
+  .score-block {
+    @apply my-4 rounded-xl border bg-card px-5 py-4 shadow-xs;
+  }
+  .score-block > :last-child {
+    margin-bottom: 0;
+  }
+  .score-line {
+    @apply m-0 mb-1 flex flex-wrap items-baseline gap-2 text-base;
+  }
+  .score-big {
+    @apply text-5xl leading-none font-semibold tracking-tight tabular-nums;
+  }
+  .criterion {
+    @apply border-t py-4;
+  }
+  .criterion.card {
+    @apply border-t;
+  }
+  .criterion h4 {
+    @apply mt-0 mb-1 text-[0.95rem];
+  }
+  .criterion p {
+    @apply my-1;
+  }
+
+  /* Stat tiles */
+  dl.tiles {
+    @apply my-3 grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-3;
+  }
+  dl.tiles .tile {
+    @apply flex flex-col-reverse justify-end gap-1 rounded-xl border bg-card px-4 py-3 shadow-xs;
+  }
+  dl.tiles dt {
+    @apply text-xs font-medium tracking-wide text-muted-foreground uppercase;
+  }
+  dl.tiles dd {
+    @apply m-0 text-3xl font-semibold tracking-tight tabular-nums;
+  }
+  dl.tiles dd .tile-none {
+    @apply text-sm font-normal tracking-normal text-muted-foreground;
+  }
+
+  /* Charts (TrendChart). Marks use --series-1. */
+  figure.figure {
+    @apply my-4;
+  }
+  figure.figure figcaption p {
+    @apply mt-0.5 mb-2;
+  }
+  .chart {
+    @apply relative w-full rounded-md;
+  }
+  .chart svg {
+    @apply block max-w-full;
+  }
+  .chart-grid {
+    stroke: var(--border);
+    stroke-width: 1;
+  }
+  .chart-axis {
+    stroke: color-mix(in oklab, var(--muted-foreground) 55%, var(--card));
+    stroke-width: 1;
+  }
+  .chart-tick {
+    fill: var(--muted-foreground);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .chart-line {
+    fill: none;
+    stroke: var(--series-1);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .chart-dot {
+    fill: var(--series-1);
+    stroke: var(--card);
+    stroke-width: 2;
+  }
+  .chart-value {
+    fill: var(--foreground);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .chart-crosshair {
+    stroke: color-mix(in oklab, var(--muted-foreground) 70%, var(--card));
+    stroke-width: 1;
+  }
+  .chart-change {
+    stroke: var(--muted-foreground);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4;
+  }
+  .chart-key {
+    @apply mr-1.5 inline-block align-middle;
+  }
+  .chart-readout {
+    @apply mb-0.5 min-h-[1.5em] text-sm;
+  }
+  .chart-readout strong {
+    @apply text-lg tabular-nums;
+  }
+  .meter-cell {
+    @apply inline-flex items-center gap-2 tabular-nums;
+  }
+  .meter {
+    @apply inline-block h-2 w-24 overflow-hidden rounded-full bg-brand/15;
+  }
+  .meter > span {
+    @apply block h-full rounded-full bg-[var(--series-1)];
+  }
+}

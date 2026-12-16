@@ -1,0 +1,1556 @@
+{
+  "schema_version": 1,
+  "notes": "Starter questions for ArticulAIte. They are generic on purpose: add your own topics and questions in the app (Your topics), or edit this file. Draft seed questions. Answer keys are drafts until the owner reviews them and sets status to verified. Critical errors only cap a score for verified technical questions. Leadership, behavioral and impromptu keys describe what a strong answer covers; they have no right-or-wrong facts. A question may carry role_variants: its wording and objectives for another role level. The answer key stays the question's own, and role wording is a draft like the rest.",
+  "questions": [
+    {
+      "id": "tech_idempotent_retries",
+      "version": "0.1.0",
+      "status": "draft",
+      "mode": "technical_deep_dive",
+      "topic": "Distributed systems",
+      "domain": "system_design",
+      "tags": [
+        "sd_consistency_messaging"
+      ],
+      "difficulty": 3,
+      "role_level": "senior",
+      "rubric_id": "technical",
+      "body": "A background job charges a customer's card and then records the payment. The worker can crash at any point and the queue will redeliver the job. Walk me through how you make this safe to retry.",
+      "objectives": [
+        "Explain why at-least-once delivery makes duplicates possible",
+        "Design an idempotency mechanism end to end",
+        "Cover the crash windows and how each is detected and recovered"
+      ],
+      "answer_key": {
+        "key_points": [
+          {
+            "id": "kp1",
+            "text": "Queues with redelivery give at-least-once delivery, so the handler must tolerate duplicates."
+          },
+          {
+            "id": "kp2",
+            "text": "Use a stable idempotency key generated before the first attempt (for example the payment intent or order id) and send it to the payment provider so a repeated charge call returns the original result."
+          },
+          {
+            "id": "kp3",
+            "text": "Record the key and outcome in the database under a unique constraint, in the same transaction as the business write, so a replay is detected."
+          },
+          {
+            "id": "kp4",
+            "text": "Address the window where the charge succeeded but the local record was not written: on retry, look up the charge by idempotency key or reconcile against the provider."
+          },
+          {
+            "id": "kp5",
+            "text": "Bound retries with backoff and a dead-letter path, and monitor for stuck or duplicate payments."
+          }
+        ],
+        "common_errors": [
+          {
+            "id": "ce1",
+            "text": "Claiming that a message queue alone guarantees exactly-once execution of the side effect, so no deduplication is needed."
+          },
+          {
+            "id": "ce2",
+            "text": "Claiming that wrapping the external card charge and the local database write in one database transaction makes them atomic."
+          }
+        ]
+      },
+      "basis": "conceptual",
+      "role_variants": {
+        "director": {
+          "body": "A background job charges a customer's card and then records the payment. The worker can crash at any point and the queue will redeliver the job, and last week some customers were charged twice. As the engineering leader responsible, walk me through how this is made safe to retry and what you would need to see before you tell the business it is fixed.",
+          "objectives": [
+            "Explain why at-least-once delivery makes duplicates possible",
+            "Describe the idempotency mechanism end to end",
+            "Cover the crash windows and how each is detected and recovered",
+            "Say what evidence shows it is fixed"
+          ]
+        }
+      }
+    },
+    {
+      "id": "tech_cache_stampede",
+      "version": "0.1.0",
+      "status": "draft",
+      "mode": "technical_deep_dive",
+      "topic": "Performance",
+      "domain": "system_design",
+      "tags": [
+        "sd_caching_performance"
+      ],
+      "difficulty": 3,
+      "role_level": "senior",
+      "rubric_id": "technical",
+      "body": "A popular cached item expires and hundreds of requests hit the database at once to rebuild it. Explain what is happening and how you would prevent it.",
+      "objectives": [
+        "Name and explain the cache stampede (thundering herd) mechanism",
+        "Give at least two mitigations and their trade-offs",
+        "Say how you would detect it in production"
+      ],
+      "answer_key": {
+        "key_points": [
+          {
+            "id": "kp1",
+            "text": "On a miss for a hot key many concurrent requests all recompute the same value, multiplying load on the origin."
+          },
+          {
+            "id": "kp2",
+            "text": "Single-flight or a per-key lock lets one request rebuild while others wait or get the stale value."
+          },
+          {
+            "id": "kp3",
+            "text": "Serve stale while revalidating, or refresh ahead of expiry, so readers never see a hard miss on hot keys."
+          },
+          {
+            "id": "kp4",
+            "text": "Add jitter to expiry times so many keys do not expire together."
+          },
+          {
+            "id": "kp5",
+            "text": "Detect with miss-rate spikes correlated with origin latency and query volume for the same key; protect the origin with limits."
+          }
+        ],
+        "common_errors": [
+          {
+            "id": "ce1",
+            "text": "Claiming that simply using a longer time-to-live eliminates the problem."
+          },
+          {
+            "id": "ce2",
+            "text": "Claiming that adding more cache nodes prevents concurrent recomputation of an expired key."
+          }
+        ]
+      },
+      "basis": "conceptual"
+    },
+    {
+      "id": "tech_latency_regression",
+      "version": "0.1.0",
+      "status": "draft",
+      "mode": "technical_deep_dive",
+      "topic": "Reliability",
+      "domain": "platform_engineering",
+      "tags": [
+        "pe_operations",
+        "sd_caching_performance"
+      ],
+      "difficulty": 3,
+      "role_level": "senior",
+      "rubric_id": "technical",
+      "body": "After yesterday's release, p99 latency on a key API doubled while the median stayed flat. How do you diagnose it and decide what to do?",
+      "objectives": [
+        "Reason from the shape of the latency distribution",
+        "Lay out an evidence-led diagnostic path",
+        "Decide between rollback and fix-forward with clear criteria"
+      ],
+      "answer_key": {
+        "key_points": [
+          {
+            "id": "kp1",
+            "text": "A flat median with a worse tail means a subset of requests is slow: look for a specific path, tenant, payload size, dependency or resource contention rather than a uniform slowdown."
+          },
+          {
+            "id": "kp2",
+            "text": "Compare before and after the release by segment (endpoint, customer, region, instance) and use distributed traces of slow requests to find where the time goes."
+          },
+          {
+            "id": "kp3",
+            "text": "Check typical tail causes: lock or connection-pool waits, garbage-collection pauses, cache misses, retries and timeouts to a dependency, slow queries from a changed plan."
+          },
+          {
+            "id": "kp4",
+            "text": "Mitigate first when users are affected: roll back or disable the feature flag, then find the root cause."
+          },
+          {
+            "id": "kp5",
+            "text": "Confirm the fix with the same percentile metrics and add an alert or test on tail latency."
+          }
+        ],
+        "common_errors": [
+          {
+            "id": "ce1",
+            "text": "Claiming that because the median or average is unchanged, users are not affected."
+          },
+          {
+            "id": "ce2",
+            "text": "Claiming that p99 means 99 percent of requests are slower than that value."
+          }
+        ]
+      },
+      "basis": "conceptual"
+    },
+    {
+      "id": "tech_schema_migration",
+      "version": "0.1.0",
+      "status": "draft",
+      "mode": "technical_deep_dive",
+      "topic": "Data",
+      "domain": "data_engineering",
+      "tags": [
+        "de_schema"
+      ],
+      "difficulty": 3,
+      "role_level": "senior",
+      "rubric_id": "technical",
+      "body": "You need to rename a heavily used column in a large production table without downtime. Walk me through the rollout.",
+      "objectives": [
+        "Describe an expand and contract migration",
+        "Keep old and new application versions working during the rollout",
+        "Explain the backfill and rollback plan"
+      ],
+      "answer_key": {
+        "key_points": [
+          {
+            "id": "kp1",
+            "text": "Use expand and contract: add the new column, write to both, backfill, switch reads, then drop the old column in a later release."
+          },
+          {
+            "id": "kp2",
+            "text": "Every step must be compatible with both the previous and the next application version because deploys are rolling."
+          },
+          {
+            "id": "kp3",
+            "text": "Backfill in small batches with throttling to avoid long locks and replication lag, and verify old and new values match."
+          },
+          {
+            "id": "kp4",
+            "text": "Know which schema changes take blocking locks on your database and use online or concurrent variants."
+          },
+          {
+            "id": "kp5",
+            "text": "Each step is reversible until the old column is dropped; dropping is the point of no return and comes last."
+          }
+        ],
+        "common_errors": [
+          {
+            "id": "ce1",
+            "text": "Claiming that a single in-place rename is safe during a rolling deploy because the rename itself is instant."
+          },
+          {
+            "id": "ce2",
+            "text": "Claiming that the old column can be dropped in the same release that starts writing the new one."
+          }
+        ]
+      },
+      "basis": "conceptual"
+    },
+    {
+      "id": "tech_queue_ordering",
+      "version": "0.1.0",
+      "status": "draft",
+      "mode": "technical_deep_dive",
+      "topic": "Distributed systems",
+      "domain": "system_design",
+      "tags": [
+        "sd_consistency_messaging"
+      ],
+      "difficulty": 4,
+      "role_level": "senior",
+      "rubric_id": "technical",
+      "body": "Events for the same account must be applied in order, but you need many consumers for throughput. How do you design the consumer side, and what breaks?",
+      "objectives": [
+        "Explain partitioning by key to keep per-entity order with parallelism",
+        "Cover rebalancing, retries and poison messages",
+        "State what ordering and delivery guarantees remain"
+      ],
+      "answer_key": {
+        "key_points": [
+          {
+            "id": "kp1",
+            "text": "Partition by account key so all events for one account go to one partition and one consumer at a time, while different accounts run in parallel."
+          },
+          {
+            "id": "kp2",
+            "text": "Order is guaranteed only within a partition, not across partitions."
+          },
+          {
+            "id": "kp3",
+            "text": "Retrying a failed event in place blocks the partition; skipping it or sending it to a dead-letter queue breaks order for that key, so the choice must be explicit."
+          },
+          {
+            "id": "kp4",
+            "text": "During rebalances or redelivery the same event can be processed twice, so apply events idempotently, for example with a per-account sequence number or version check."
+          },
+          {
+            "id": "kp5",
+            "text": "Hot keys limit parallelism; monitor per-partition lag."
+          }
+        ],
+        "common_errors": [
+          {
+            "id": "ce1",
+            "text": "Claiming that a partitioned log preserves a total order across all partitions."
+          },
+          {
+            "id": "ce2",
+            "text": "Claiming that adding consumers within a group increases throughput beyond the number of partitions."
+          }
+        ]
+      },
+      "basis": "conceptual"
+    },
+    {
+      "id": "imp_tech_debt",
+      "version": "0.1.0",
+      "status": "draft",
+      "mode": "impromptu",
+      "topic": "Engineering practice",
+      "domain": "leadership",
+      "tags": [
+        "lead_prioritization"
+      ],
+      "difficulty": 2,
+      "role_level": "senior",
+      "rubric_id": "impromptu",
+      "body": "Should a team ever stop feature work completely to pay down technical debt? Take a position.",
+      "objectives": [
+        "Take a clear position quickly",
+        "Support it with a concrete reason or example",
+        "Finish inside the time limit"
+      ],
+      "answer_key": {
+        "key_points": [
+          {
+            "id": "kp1",
+            "text": "Opens with a direct answer or position instead of background."
+          },
+          {
+            "id": "kp2",
+            "text": "Gives one or two concrete reasons, or a specific example or number."
+          },
+          {
+            "id": "kp3",
+            "text": "Acknowledges the strongest counter-argument or the condition under which the answer changes."
+          },
+          {
+            "id": "kp4",
+            "text": "Ends with a clear closing line that restates the point."
+          }
+        ],
+        "common_errors": []
+      },
+      "basis": "conceptual"
+    },
+    {
+      "id": "imp_build_or_buy",
+      "version": "0.1.0",
+      "status": "draft",
+      "mode": "impromptu",
+      "topic": "Strategy",
+      "domain": "leadership",
+      "tags": [
+        "lead_strategy"
+      ],
+      "difficulty": 3,
+      "role_level": "senior",
+      "rubric_id": "impromptu",
+      "body": "Build or buy: your company needs a capability that is core to the product. Pick one and defend it.",
+      "objectives": [
+        "Take a clear position quickly",
+        "Support it with a concrete reason or example",
+        "Finish inside the time limit"
+      ],
+      "answer_key": {
+        "key_points": [
+          {
+            "id": "kp1",
+            "text": "Opens with a direct answer or position instead of background."
+          },
+          {
+            "id": "kp2",
+            "text": "Gives one or two concrete reasons, or a specific example or number."
+          },
+          {
+            "id": "kp3",
+            "text": "Acknowledges the strongest counter-argument or the condition under which the answer changes."
+          },
+          {
+            "id": "kp4",
+            "text": "Ends with a clear closing line that restates the point."
+          }
+        ],
+        "common_errors": []
+      },
+      "basis": "conceptual"
+    },
+    {
+      "id": "imp_overrated_practice",
+      "version": "0.1.0",
+      "status": "draft",
+      "mode": "impromptu",
+      "topic": "Engineering practice",
+      "domain": "platform_engineering",
+      "tags": [
+        "pe_delivery"
+      ],
+      "difficulty": 2,
+      "role_level": "senior",
+      "rubric_id": "impromptu",
+      "body": "What is the most overrated practice in software engineering today, and why?",
+      "objectives": [
+        "Take a clear position quickly",
+        "Support it with a concrete reason or example",
+        "Finish inside the time limit"
+      ],
+      "answer_key": {
+        "key_points": [
+          {
+            "id": "kp1",
+            "text": "Opens with a direct answer or position instead of background."
+          },
+          {
+            "id": "kp2",
+            "text": "Gives one or two concrete reasons, or a specific example or number."
+          },
+          {
+            "id": "kp3",
+            "text": "Acknowledges the strongest counter-argument or the condition under which the answer changes."
+          },
+          {
+            "id": "kp4",
+            "text": "Ends with a clear closing line that restates the point."
+          }
+        ],
+        "common_errors": []
+      },
+      "basis": "conceptual"
+    },
+    {
+      "id": "imp_six_months",
+      "version": "0.1.0",
+      "status": "draft",
+      "mode": "impromptu",
+      "topic": "Executive communication",
+      "domain": "executive_communication",
+      "tags": [
+        "exec_translation"
+      ],
+      "difficulty": 3,
+      "role_level": "senior",
+      "rubric_id": "impromptu",
+      "body": "Explain to a non-technical executive why a platform migration will take six months and not six weeks.",
+      "objectives": [
+        "Translate technical constraints into business terms",
+        "Give a clear reason the executive can repeat",
+        "Finish inside the time limit"
+      ],
+      "answer_key": {
+        "key_points": [
+          {
+            "id": "kp1",
+            "text": "Leads with the business consequence, not the technical detail."
+          },
+          {
+            "id": "kp2",
+            "text": "Names the one or two real constraints in plain language, such as moving data safely or keeping the current system running."
+          },
+          {
+            "id": "kp3",
+            "text": "Says what the executive gets and when, including an early milestone."
+          },
+          {
+            "id": "kp4",
+            "text": "Avoids jargon or explains it in a few words."
+          }
+        ],
+        "common_errors": []
+      },
+      "basis": "conceptual"
+    },
+    {
+      "id": "imp_one_metric",
+      "version": "0.1.0",
+      "status": "draft",
+      "mode": "impromptu",
+      "topic": "Strategy",
+      "domain": "leadership",
+      "tags": [
+        "lead_strategy"
+      ],
+      "difficulty": 3,
+      "role_level": "senior",
+      "rubric_id": "impromptu",
+      "body": "If you could use only one metric to judge the health of an engineering organization, what would it be?",
+      "objectives": [
+        "Take a clear position quickly",
+        "Support it with a concrete reason or example",
+        "Finish inside the time limit"
+      ],
+      "answer_key": {
+        "key_points": [
+          {
+            "id": "kp1",
+            "text": "Opens with a direct answer or position instead of background."
+          },
+          {
+            "id": "kp2",
+            "text": "Gives one or two concrete reasons, or a specific example or number."
+          },
+          {
+            "id": "kp3",
+            "text": "Acknowledges the strongest counter-argument or the condition under which the answer changes."
+          },
+          {
+            "id": "kp4",
+            "text": "Ends with a clear closing line that restates the point."
+          }
+        ],
+        "common_errors": []
+      },
+      "basis": "conceptual"
+    },
+    {
+      "id": "lead_launch_slip",
+      "version": "0.1.0",
+      "status": "draft",
+      "mode": "leadership_scenario",
+      "topic": "Delivery",
+      "domain": "leadership",
+      "tags": [
+        "lead_stakeholders",
+        "lead_crisis"
+      ],
+      "difficulty": 3,
+      "role_level": "senior",
+      "rubric_id": "leadership",
+      "body": "Two weeks before a launch you committed to the CEO, your team tells you it will slip by a month. Walk me through what you do in the next 48 hours.",
+      "objectives": [
+        "Own the decision and the message",
+        "Weigh options against business impact",
+        "Manage stakeholders and the team"
+      ],
+      "answer_key": {
+        "key_points": [
+          {
+            "id": "kp1",
+            "text": "Establishes the facts and the real remaining risk before communicating, quickly."
+          },
+          {
+            "id": "kp2",
+            "text": "Tells the CEO and affected stakeholders early, in person, with options rather than only the problem."
+          },
+          {
+            "id": "kp3",
+            "text": "Lays out options such as reduced scope, phased launch or added help, with the trade-offs and a recommendation."
+          },
+          {
+            "id": "kp4",
+            "text": "Connects the choice to customer and revenue impact, not only engineering effort."
+          },
+          {
+            "id": "kp5",
+            "text": "Protects the team from blame while still addressing why the slip surfaced late."
+          }
+        ],
+        "common_errors": []
+      },
+      "basis": "conceptual"
+    },
+    {
+      "id": "lead_budget_cut",
+      "version": "0.1.0",
+      "status": "draft",
+      "mode": "leadership_scenario",
+      "topic": "Budget",
+      "domain": "leadership",
+      "tags": [
+        "lead_budget",
+        "lead_prioritization"
+      ],
+      "difficulty": 3,
+      "role_level": "senior",
+      "rubric_id": "leadership",
+      "body": "You have to cut 20 percent of your organization's budget next quarter. How do you decide what to cut, and how do you communicate it?",
+      "objectives": [
+        "State decision criteria tied to business priorities",
+        "Consider people impact and risk",
+        "Communicate clearly to different audiences"
+      ],
+      "answer_key": {
+        "key_points": [
+          {
+            "id": "kp1",
+            "text": "Starts from company priorities and what must not break, rather than equal cuts everywhere."
+          },
+          {
+            "id": "kp2",
+            "text": "Considers non-people costs such as vendors, cloud spend and tools before roles."
+          },
+          {
+            "id": "kp3",
+            "text": "Names what will stop or slow down and the risk that creates."
+          },
+          {
+            "id": "kp4",
+            "text": "Decides once and communicates with honesty, a clear reason and respect for people affected."
+          },
+          {
+            "id": "kp5",
+            "text": "Plans for the remaining team: workload, morale and retention of key people."
+          }
+        ],
+        "common_errors": []
+      },
+      "basis": "conceptual",
+      "role_variants": {
+        "director": {
+          "body": "You run several teams and have to cut 20 percent of your organization's budget next quarter. Each of your managers argues that their own team should be spared. How do you decide what to cut, and how do you communicate it to your managers, their teams and your own leadership?",
+          "objectives": [
+            "State decision criteria tied to business priorities",
+            "Consider people impact and risk across teams",
+            "Communicate clearly to managers, teams and leadership"
+          ]
+        }
+      }
+    },
+    {
+      "id": "lead_underperformer",
+      "version": "0.1.0",
+      "status": "draft",
+      "mode": "leadership_scenario",
+      "topic": "People",
+      "domain": "leadership",
+      "tags": [
+        "lead_people"
+      ],
+      "difficulty": 3,
+      "role_level": "senior",
+      "rubric_id": "leadership",
+      "body": "A senior engineer who used to be one of your best has been underperforming for three months and the team has noticed. What do you do?",
+      "objectives": [
+        "Diagnose before deciding",
+        "Balance the individual, the team and the business",
+        "Set clear expectations and follow through"
+      ],
+      "answer_key": {
+        "key_points": [
+          {
+            "id": "kp1",
+            "text": "Finds out what changed with a direct, private conversation before judging."
+          },
+          {
+            "id": "kp2",
+            "text": "Sets specific expectations and a time frame, and documents them."
+          },
+          {
+            "id": "kp3",
+            "text": "Considers causes outside performance, such as role fit, burnout or personal circumstances, and adjusts support."
+          },
+          {
+            "id": "kp4",
+            "text": "Addresses the effect on the team and on delivery, not only the individual."
+          },
+          {
+            "id": "kp5",
+            "text": "Is prepared to make a harder decision if things do not improve, and says how they would know."
+          }
+        ],
+        "common_errors": []
+      },
+      "basis": "conceptual",
+      "role_variants": {
+        "director": {
+          "body": "A manager who reports to you has a senior engineer who used to be one of the team's best and has been underperforming for three months. The team has noticed and the manager has not acted. What do you do?",
+          "objectives": [
+            "Diagnose before deciding, working through the manager",
+            "Balance the individual, the manager, the team and the business",
+            "Set clear expectations and follow through"
+          ]
+        }
+      }
+    },
+    {
+      "id": "lead_priority_conflict",
+      "version": "0.1.0",
+      "status": "draft",
+      "mode": "leadership_scenario",
+      "topic": "Stakeholders",
+      "domain": "leadership",
+      "tags": [
+        "lead_stakeholders",
+        "lead_prioritization"
+      ],
+      "difficulty": 3,
+      "role_level": "senior",
+      "rubric_id": "leadership",
+      "body": "The head of product wants your team on a new customer feature. You believe platform reliability work has to come first. How do you resolve it?",
+      "objectives": [
+        "Frame the disagreement in shared business terms",
+        "Use evidence and options, not position",
+        "Reach a decision and commit"
+      ],
+      "answer_key": {
+        "key_points": [
+          {
+            "id": "kp1",
+            "text": "Reframes both sides around a shared goal such as revenue, retention or risk."
+          },
+          {
+            "id": "kp2",
+            "text": "Brings evidence: incident data, customer impact and the cost of delay for each option."
+          },
+          {
+            "id": "kp3",
+            "text": "Offers options between all or nothing, such as a split, a sequence or a time-boxed investment."
+          },
+          {
+            "id": "kp4",
+            "text": "Says who decides if they cannot agree, and escalates together rather than around the peer."
+          },
+          {
+            "id": "kp5",
+            "text": "Commits to the decision once made and explains it to the team."
+          }
+        ],
+        "common_errors": []
+      },
+      "basis": "conceptual"
+    },
+    {
+      "id": "lead_major_incident",
+      "version": "0.1.0",
+      "status": "draft",
+      "mode": "leadership_scenario",
+      "topic": "Incidents",
+      "domain": "leadership",
+      "tags": [
+        "lead_crisis"
+      ],
+      "difficulty": 3,
+      "role_level": "senior",
+      "rubric_id": "leadership",
+      "body": "An outage in your area cost a key customer a day of business, and the board has asked for an explanation. What do you say and do?",
+      "objectives": [
+        "Take ownership without blaming individuals",
+        "Explain impact, cause and prevention at the right level",
+        "Manage customer and board confidence"
+      ],
+      "answer_key": {
+        "key_points": [
+          {
+            "id": "kp1",
+            "text": "Takes responsibility plainly and states the customer and business impact."
+          },
+          {
+            "id": "kp2",
+            "text": "Explains the cause at a level the board can follow, without blaming a person."
+          },
+          {
+            "id": "kp3",
+            "text": "Separates what is already fixed from what will prevent a repeat, with owners and dates."
+          },
+          {
+            "id": "kp4",
+            "text": "Covers the customer relationship: what was said to them and what is being offered."
+          },
+          {
+            "id": "kp5",
+            "text": "Names the risk that remains and what investment or trade-off it needs."
+          }
+        ],
+        "common_errors": []
+      },
+      "basis": "conceptual"
+    },
+    {
+      "id": "beh_incomplete_information",
+      "version": "0.1.0",
+      "status": "draft",
+      "mode": "behavioral_interview",
+      "topic": "Judgment",
+      "domain": "behavioral",
+      "tags": [
+        "beh_judgment"
+      ],
+      "difficulty": 3,
+      "role_level": "senior",
+      "rubric_id": "behavioral",
+      "body": "Tell me about a time you had to make an important decision without all the information you wanted.",
+      "objectives": [
+        "Give one specific situation",
+        "Explain your own reasoning and actions",
+        "State the result and what you learned"
+      ],
+      "answer_key": {
+        "key_points": [
+          {
+            "id": "kp1",
+            "text": "Describes one specific situation with enough context to understand the stakes."
+          },
+          {
+            "id": "kp2",
+            "text": "Explains what was unknown and how they reduced or bounded the risk."
+          },
+          {
+            "id": "kp3",
+            "text": "Says what they personally decided and did, using I rather than we."
+          },
+          {
+            "id": "kp4",
+            "text": "Gives a concrete result, ideally measurable."
+          },
+          {
+            "id": "kp5",
+            "text": "Reflects on what they would repeat or change."
+          }
+        ],
+        "common_errors": []
+      },
+      "basis": "conceptual"
+    },
+    {
+      "id": "beh_disagree_senior",
+      "version": "0.1.0",
+      "status": "draft",
+      "mode": "behavioral_interview",
+      "topic": "Conflict",
+      "domain": "behavioral",
+      "tags": [
+        "beh_conflict"
+      ],
+      "difficulty": 3,
+      "role_level": "senior",
+      "rubric_id": "behavioral",
+      "body": "Tell me about a time you disagreed with your manager or a senior stakeholder. What happened?",
+      "objectives": [
+        "Give one specific situation",
+        "Show how you handled the disagreement",
+        "State the result and what you learned"
+      ],
+      "answer_key": {
+        "key_points": [
+          {
+            "id": "kp1",
+            "text": "Describes one specific disagreement and why it mattered."
+          },
+          {
+            "id": "kp2",
+            "text": "Shows how they raised it: directly, with evidence and respect."
+          },
+          {
+            "id": "kp3",
+            "text": "Makes their own actions clear, using I rather than we."
+          },
+          {
+            "id": "kp4",
+            "text": "States the outcome honestly, including if they did not get their way and how they committed."
+          },
+          {
+            "id": "kp5",
+            "text": "Reflects on what they learned about influencing upward."
+          }
+        ],
+        "common_errors": []
+      },
+      "basis": "conceptual"
+    },
+    {
+      "id": "beh_project_failed",
+      "version": "0.1.0",
+      "status": "draft",
+      "mode": "behavioral_interview",
+      "topic": "Failure",
+      "domain": "behavioral",
+      "tags": [
+        "beh_failure"
+      ],
+      "difficulty": 3,
+      "role_level": "senior",
+      "rubric_id": "behavioral",
+      "body": "Describe a project or initiative of yours that failed. What was your part in it?",
+      "objectives": [
+        "Give one specific situation",
+        "Own your part without deflecting",
+        "State the result and what you changed afterwards"
+      ],
+      "answer_key": {
+        "key_points": [
+          {
+            "id": "kp1",
+            "text": "Picks a real failure with real consequences, not a disguised success."
+          },
+          {
+            "id": "kp2",
+            "text": "Owns their own contribution to the failure without blaming others."
+          },
+          {
+            "id": "kp3",
+            "text": "Explains the actions they took once it was clear things were going wrong."
+          },
+          {
+            "id": "kp4",
+            "text": "States the outcome and its cost plainly."
+          },
+          {
+            "id": "kp5",
+            "text": "Describes a specific change in how they work since then."
+          }
+        ],
+        "common_errors": []
+      },
+      "basis": "conceptual"
+    },
+    {
+      "id": "beh_influence_without_authority",
+      "version": "0.1.0",
+      "status": "draft",
+      "mode": "behavioral_interview",
+      "topic": "Influence",
+      "domain": "behavioral",
+      "tags": [
+        "beh_influence"
+      ],
+      "difficulty": 3,
+      "role_level": "senior",
+      "rubric_id": "behavioral",
+      "body": "Tell me about a time you had to get a team you had no authority over to change what they were doing.",
+      "objectives": [
+        "Give one specific situation",
+        "Show how you built agreement",
+        "State the result"
+      ],
+      "answer_key": {
+        "key_points": [
+          {
+            "id": "kp1",
+            "text": "Sets up the situation and why the other team had no reason to listen."
+          },
+          {
+            "id": "kp2",
+            "text": "Shows they understood the other team's goals and constraints first."
+          },
+          {
+            "id": "kp3",
+            "text": "Describes the specific steps they took to build agreement."
+          },
+          {
+            "id": "kp4",
+            "text": "Gives a concrete result."
+          },
+          {
+            "id": "kp5",
+            "text": "Reflects on what made the difference."
+          }
+        ],
+        "common_errors": []
+      },
+      "basis": "conceptual"
+    },
+    {
+      "id": "beh_hard_feedback",
+      "version": "0.1.0",
+      "status": "draft",
+      "mode": "behavioral_interview",
+      "topic": "Growth",
+      "domain": "behavioral",
+      "tags": [
+        "beh_growth"
+      ],
+      "difficulty": 3,
+      "role_level": "senior",
+      "rubric_id": "behavioral",
+      "body": "Tell me about the hardest piece of feedback you have received and what you did with it.",
+      "objectives": [
+        "Give one specific situation",
+        "Show how you responded",
+        "State what changed as a result"
+      ],
+      "answer_key": {
+        "key_points": [
+          {
+            "id": "kp1",
+            "text": "Names the specific feedback and who gave it."
+          },
+          {
+            "id": "kp2",
+            "text": "Is honest about their first reaction."
+          },
+          {
+            "id": "kp3",
+            "text": "Describes concrete actions they took in response."
+          },
+          {
+            "id": "kp4",
+            "text": "Gives evidence that something changed, ideally seen by others."
+          },
+          {
+            "id": "kp5",
+            "text": "Reflects on how they now ask for or use feedback."
+          }
+        ],
+        "common_errors": []
+      },
+      "basis": "conceptual"
+    },
+    {
+      "id": "sd_disaster_recovery",
+      "version": "0.1.0",
+      "status": "draft",
+      "mode": "system_design_defense",
+      "topic": "Disaster recovery",
+      "domain": "system_design",
+      "tags": [
+        "sd_reliability",
+        "cloud_architecture"
+      ],
+      "difficulty": 4,
+      "role_level": "senior",
+      "rubric_id": "technical",
+      "body": "Your order-processing service runs in one cloud region. The business asks for a design that survives the loss of that region. Walk me through the options, what you would recommend, and how you would prove it works.",
+      "objectives": [
+        "Start from business recovery targets",
+        "Compare the options with cost",
+        "Address data replication and failover",
+        "Prove it by testing"
+      ],
+      "answer_key": {
+        "key_points": [
+          {
+            "id": "kp1",
+            "text": "Start from business targets: recovery time and recovery point objectives per capability, and what an hour of downtime or lost data costs."
+          },
+          {
+            "id": "kp2",
+            "text": "Lay out the options with cost and complexity: backup and restore, pilot light or warm standby, active-passive with replication, and active-active."
+          },
+          {
+            "id": "kp3",
+            "text": "Data is the hard part: asynchronous replication means possible data loss at failover, while synchronous replication costs latency and availability; say which data needs which."
+          },
+          {
+            "id": "kp4",
+            "text": "Cover the whole dependency chain: traffic routing, identity, secrets, queues, third-party integrations and capacity in the second region."
+          },
+          {
+            "id": "kp5",
+            "text": "Failover and failback need a decision process, automation, and protection against split brain or double processing (idempotency, fencing)."
+          },
+          {
+            "id": "kp6",
+            "text": "Prove it: regular failover exercises and restore tests measured against the targets; an untested plan is not a plan."
+          }
+        ],
+        "acceptable_alternatives": [
+          {
+            "id": "aa1",
+            "text": "Recommending a cheaper option such as warm standby is acceptable when it is tied to the stated objectives."
+          }
+        ],
+        "common_errors": [
+          {
+            "id": "ce1",
+            "text": "Claiming that running in multiple availability zones protects against the loss of a whole region."
+          },
+          {
+            "id": "ce2",
+            "text": "Claiming asynchronous cross-region replication gives zero data loss."
+          }
+        ]
+      },
+      "follow_up_triggers": [
+        "If targets were not set, ask how much data loss the business would accept.",
+        "If testing was not mentioned, ask how they would know the failover works."
+      ],
+      "basis": "conceptual",
+      "role_variants": {
+        "director": {
+          "body": "Your order-processing service runs in one cloud region, and the business asks whether it could survive the loss of that region. You have to take a recommendation and its cost to your executive team. Walk me through the options, what you would recommend, what it costs, and how you would prove it works.",
+          "objectives": [
+            "Start from business recovery targets",
+            "Compare the options with cost, in terms an executive can decide on",
+            "Address data replication and failover",
+            "Prove it by testing"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sd_multitenant_isolation",
+      "version": "0.1.0",
+      "status": "draft",
+      "mode": "system_design_defense",
+      "topic": "Multi-tenant isolation",
+      "domain": "system_design",
+      "tags": [
+        "sd_apis_tenancy",
+        "sd_caching_performance"
+      ],
+      "difficulty": 4,
+      "role_level": "senior",
+      "rubric_id": "technical",
+      "body": "You run a multi-tenant API platform. One large customer's traffic regularly slows everyone else down. Design the changes that isolate tenants from each other, and defend the trade-offs.",
+      "objectives": [
+        "Find the shared bottleneck",
+        "Limit and isolate per tenant",
+        "Choose a tenancy model deliberately",
+        "Make it observable"
+      ],
+      "answer_key": {
+        "key_points": [
+          {
+            "id": "kp1",
+            "text": "Find where tenants share a bottleneck (application threads or connections, database, cache, queue) and measure usage per tenant."
+          },
+          {
+            "id": "kp2",
+            "text": "Limit at the edge: per-tenant rate limits and quotas with clear errors and fair queuing, so one tenant cannot take all capacity."
+          },
+          {
+            "id": "kp3",
+            "text": "Isolate shared resources: per-tenant concurrency limits or connection pools, separate queues or workers for heavy work, and time-outs."
+          },
+          {
+            "id": "kp4",
+            "text": "Choose a tenancy model deliberately: shared everything, a shared application with separate databases or schemas, or dedicated cells for large tenants; each trades cost against isolation."
+          },
+          {
+            "id": "kp5",
+            "text": "Protect the data tier: per-tenant query limits, indexes on the tenant key, and moving the heaviest tenants to their own shard or cell."
+          },
+          {
+            "id": "kp6",
+            "text": "Make it observable and commercial: per-tenant metrics and alerts, and agreed limits in the contract."
+          }
+        ],
+        "acceptable_alternatives": [
+          {
+            "id": "aa1",
+            "text": "Moving only the large customer to a dedicated deployment is acceptable if the general noisy-neighbour risk is also addressed."
+          }
+        ],
+        "common_errors": [
+          {
+            "id": "ce1",
+            "text": "Claiming that autoscaling the application tier alone stops one tenant from affecting others."
+          },
+          {
+            "id": "ce2",
+            "text": "Claiming that rate limiting by IP address isolates tenants."
+          }
+        ]
+      },
+      "follow_up_triggers": [
+        "If only rate limiting was offered, ask what happens when the slow part is the shared database."
+      ],
+      "basis": "conceptual"
+    },
+    {
+      "id": "lead_delegation_escalations",
+      "version": "0.1.0",
+      "status": "draft",
+      "mode": "leadership_scenario",
+      "topic": "Delegation",
+      "domain": "leadership",
+      "tags": [
+        "lead_delegation",
+        "lead_people"
+      ],
+      "difficulty": 3,
+      "role_level": "senior",
+      "rubric_id": "leadership",
+      "body": "Your managers and senior engineers bring you decisions they could make themselves, several times a day. You have become the bottleneck. What do you change, and how will you know it is working?",
+      "objectives": [
+        "Diagnose why people escalate",
+        "Make decision rights and guardrails explicit",
+        "Change your own behaviour",
+        "Define how you will know"
+      ],
+      "answer_key": {
+        "key_points": [
+          {
+            "id": "kp1",
+            "text": "Diagnose why people escalate before changing anything: unclear decision rights, fear of blame after past reversals, missing context, or a leader who rewards being asked."
+          },
+          {
+            "id": "kp2",
+            "text": "Make decision rights explicit: which decisions belong to whom, which need consultation and which still come to you, with examples."
+          },
+          {
+            "id": "kp3",
+            "text": "Set guardrails instead of approvals: principles, budgets or thresholds, and different treatment for reversible and irreversible decisions."
+          },
+          {
+            "id": "kp4",
+            "text": "Change your own behaviour: ask what they recommend, stop overriding decisions that are inside the guardrails, and support people when a delegated decision goes wrong."
+          },
+          {
+            "id": "kp5",
+            "text": "Keep accountability visible: decisions are shared after the fact and reviewed for learning, not second-guessed."
+          },
+          {
+            "id": "kp6",
+            "text": "Define how you will know: fewer escalations, faster decisions, the quality of outcomes, and what the team says."
+          }
+        ],
+        "acceptable_alternatives": [
+          {
+            "id": "aa1",
+            "text": "Starting with one team or one class of decisions as a trial is acceptable."
+          }
+        ],
+        "common_errors": [
+          {
+            "id": "ce1",
+            "text": "Announcing that the team is empowered without changing decision rights, guardrails or the leader's own behaviour."
+          },
+          {
+            "id": "ce2",
+            "text": "Stepping out of all decisions, including irreversible, high-impact ones."
+          }
+        ]
+      },
+      "follow_up_triggers": [
+        "If their own behaviour was not mentioned, ask what they personally would do differently on Monday.",
+        "Ask for a real example only if the candidate has said they have one."
+      ],
+      "basis": "conceptual"
+    },
+    {
+      "id": "lead_build_vs_buy_workflow",
+      "version": "0.1.0",
+      "status": "draft",
+      "mode": "leadership_scenario",
+      "topic": "Build or buy",
+      "domain": "leadership",
+      "tags": [
+        "lead_strategy",
+        "lead_budget"
+      ],
+      "difficulty": 4,
+      "role_level": "senior",
+      "rubric_id": "leadership",
+      "body": "Your product needs a workflow editor. One group wants to build it; another wants to license a vendor's component. You have to make the call. Walk me through how you decide, and what evidence would change your mind.",
+      "objectives": [
+        "Frame the decision around differentiation",
+        "Compare total cost and risk",
+        "Assess reversibility",
+        "Run a fair process and state what would change the decision"
+      ],
+      "answer_key": {
+        "key_points": [
+          {
+            "id": "kp1",
+            "text": "Start from differentiation: is the workflow editor part of why customers choose the product, or a commodity capability; build what differentiates."
+          },
+          {
+            "id": "kp2",
+            "text": "Compare total cost of ownership over several years, not the first release: build and maintenance staffing, opportunity cost, licence fees and how they scale, integration and migration."
+          },
+          {
+            "id": "kp3",
+            "text": "Assess the vendor path's risks: licence terms, lock-in, security and data handling, limits on extensibility, roadmap fit and vendor viability."
+          },
+          {
+            "id": "kp4",
+            "text": "Assess reversibility: how hard it is to switch later in either direction, and whether an abstraction layer or a time-boxed trial lowers that cost."
+          },
+          {
+            "id": "kp5",
+            "text": "Run a fair process: criteria agreed before the debate, a proof of concept on the riskiest requirement, both groups heard, and one accountable decision-maker."
+          },
+          {
+            "id": "kp6",
+            "text": "State what would change the decision, for example a customer requirement the vendor cannot meet, or the build estimate doubling."
+          }
+        ],
+        "acceptable_alternatives": [
+          {
+            "id": "aa1",
+            "text": "Either decision is acceptable when it follows from the stated criteria."
+          },
+          {
+            "id": "aa2",
+            "text": "Buying now with a planned point to re-evaluate is acceptable."
+          }
+        ],
+        "common_errors": [
+          {
+            "id": "ce1",
+            "text": "Deciding only on the first-year price or the initial build estimate."
+          },
+          {
+            "id": "ce2",
+            "text": "Claiming that building in-house is always cheaper in the long run."
+          }
+        ]
+      },
+      "follow_up_triggers": [
+        "If no reversal evidence was named, ask what would make them change the decision in six months."
+      ],
+      "basis": "conceptual"
+    },
+    {
+      "id": "brief_ai_pilot_cfo",
+      "version": "0.1.0",
+      "status": "draft",
+      "mode": "executive_briefing",
+      "topic": "Investment ask",
+      "domain": "executive_communication",
+      "tags": [
+        "exec_briefing",
+        "lead_budget"
+      ],
+      "difficulty": 4,
+      "role_level": "senior",
+      "rubric_id": "briefing",
+      "body": "You have 90 seconds with the CFO. Ask for funding for a six-month AI pilot that would automate part of invoice processing. Give the problem, the measurable target, the alternatives, cost and risk, governance, the decision you need and when you would stop. Use only numbers you actually have; say plainly where a number is unknown.",
+      "objectives": [
+        "Lead with the ask",
+        "State a measurable target and how it will be measured",
+        "Compare alternatives, including doing nothing",
+        "State cost, risk, governance and stop criteria"
+      ],
+      "answer_key": {
+        "key_points": [
+          {
+            "id": "kp1",
+            "text": "Open with the bottom line: the decision asked for and the amount or range."
+          },
+          {
+            "id": "kp2",
+            "text": "State the problem in business terms and a measurable target against a baseline; if the baseline is unknown, say so and say how it will be established."
+          },
+          {
+            "id": "kp3",
+            "text": "Name the alternatives considered, including doing nothing, and why this option."
+          },
+          {
+            "id": "kp4",
+            "text": "Give the cost and the main risks (accuracy, controls, data handling) with how each is governed."
+          },
+          {
+            "id": "kp5",
+            "text": "State stop criteria: what result by what date ends the pilot."
+          },
+          {
+            "id": "kp6",
+            "text": "Close by repeating the ask and the next step."
+          }
+        ],
+        "acceptable_alternatives": [
+          {
+            "id": "aa1",
+            "text": "Asking for a smaller discovery phase first is acceptable when the numbers are unknown."
+          }
+        ],
+        "common_errors": [
+          {
+            "id": "ce1",
+            "text": "Stating savings or accuracy figures as facts when they are estimates or unknown."
+          },
+          {
+            "id": "ce2",
+            "text": "Giving no stop criteria, or claiming the pilot carries no risk."
+          }
+        ]
+      },
+      "follow_up_triggers": [
+        "If figures were stated, ask where each number comes from.",
+        "If no stop criteria were given, ask what result would make them cancel the pilot."
+      ],
+      "basis": "conceptual",
+      "answer_seconds": 90
+    },
+    {
+      "id": "teach_caching_basics",
+      "version": "0.1.0",
+      "status": "draft",
+      "mode": "technical_teach_back",
+      "topic": "Caching",
+      "domain": "system_design",
+      "tags": [
+        "sd_caching_performance"
+      ],
+      "difficulty": 2,
+      "role_level": "senior",
+      "rubric_id": "technical",
+      "body": "Explain caching to a capable engineer who has never had to add a cache to a service. Give one concrete example, say how the cache stays correct when the data changes, and say when a cache is not worth adding.",
+      "objectives": [
+        "Say what a cache is for",
+        "Give a concrete example",
+        "Explain invalidation and staleness",
+        "State when not to add one"
+      ],
+      "answer_key": {
+        "key_points": [
+          {
+            "id": "kp1",
+            "text": "A cache keeps a copy of data that is expensive or slow to produce closer to where it is used, trading freshness and memory for speed and lower load."
+          },
+          {
+            "id": "kp2",
+            "text": "A concrete example: caching a product page or a user profile read in an in-memory store in front of the database, with a hit and a miss explained."
+          },
+          {
+            "id": "kp3",
+            "text": "Correctness needs a strategy for change: a time to live, invalidating or updating the entry on write, and accepting that readers may briefly see stale data."
+          },
+          {
+            "id": "kp4",
+            "text": "Operational risks: a cold cache or mass expiry can overload the source (stampede), and the cache becomes another component to size and monitor."
+          },
+          {
+            "id": "kp5",
+            "text": "Not worth it when the data changes on almost every read, when reads are already cheap, or when stale data is unacceptable and invalidation cannot be made reliable."
+          }
+        ],
+        "acceptable_alternatives": [
+          {
+            "id": "aa1",
+            "text": "Using a browser, CDN or database buffer cache as the example instead of an application cache is acceptable."
+          }
+        ],
+        "common_errors": [
+          {
+            "id": "ce1",
+            "text": "Claiming a cache never serves stale data once a time to live is set."
+          },
+          {
+            "id": "ce2",
+            "text": "Claiming that adding a cache always reduces load on the source, with no risk when it is empty or expires."
+          }
+        ]
+      },
+      "follow_up_triggers": [
+        "If invalidation was not covered, ask what happens when the underlying record changes."
+      ],
+      "basis": "conceptual"
+    },
+    {
+      "id": "teach_database_indexes",
+      "version": "0.1.0",
+      "status": "draft",
+      "mode": "technical_teach_back",
+      "topic": "Databases",
+      "domain": "system_design",
+      "tags": [
+        "sd_caching_performance"
+      ],
+      "difficulty": 2,
+      "role_level": "senior",
+      "rubric_id": "technical",
+      "body": "Explain database indexes to a new engineer on your team. Use one query as an example, say what an index costs, and say how you would decide whether a slow query needs one.",
+      "objectives": [
+        "Explain what an index does",
+        "Use a concrete query",
+        "State the costs",
+        "Describe how to decide with evidence"
+      ],
+      "answer_key": {
+        "key_points": [
+          {
+            "id": "kp1",
+            "text": "An index is an extra, ordered structure (commonly a B-tree) that lets the database find matching rows without scanning the whole table."
+          },
+          {
+            "id": "kp2",
+            "text": "A concrete query such as finding orders by customer id, with an index on that column turning a full scan into a lookup."
+          },
+          {
+            "id": "kp3",
+            "text": "Costs: extra storage, slower inserts and updates because every index must be maintained, and more for the planner to choose from."
+          },
+          {
+            "id": "kp4",
+            "text": "Column order matters in a composite index; it helps queries that filter on its leading columns."
+          },
+          {
+            "id": "kp5",
+            "text": "Decide with evidence: read the query plan, check how selective the filter is and how often the query runs, then measure before and after."
+          }
+        ],
+        "acceptable_alternatives": [
+          {
+            "id": "aa1",
+            "text": "Explaining with a hash index or a book's index as the analogy is acceptable when the costs are also covered."
+          }
+        ],
+        "common_errors": [
+          {
+            "id": "ce1",
+            "text": "Claiming that adding more indexes always makes the database faster."
+          },
+          {
+            "id": "ce2",
+            "text": "Claiming an index helps every query on the table regardless of the filter used."
+          }
+        ]
+      },
+      "follow_up_triggers": [
+        "If no evidence was mentioned, ask how they would confirm the index helped."
+      ],
+      "basis": "conceptual"
+    },
+    {
+      "id": "brief_project_delay",
+      "version": "0.1.0",
+      "status": "draft",
+      "mode": "executive_briefing",
+      "topic": "Delivery update",
+      "domain": "executive_communication",
+      "tags": [
+        "exec_briefing",
+        "lead_stakeholders"
+      ],
+      "difficulty": 3,
+      "role_level": "senior",
+      "rubric_id": "briefing",
+      "body": "You have 60 seconds with a senior executive. A project they care about will miss its date. Tell them where it stands, why, the options with their trade-offs, the decision you need from them and the next step. Use only facts you actually have; say plainly what is still unknown.",
+      "objectives": [
+        "Lead with the bottom line",
+        "Give the cause without blame",
+        "Offer options with trade-offs",
+        "Ask for a clear decision"
+      ],
+      "answer_key": {
+        "key_points": [
+          {
+            "id": "kp1",
+            "text": "Open with the bottom line: the project will miss its date, by how much if known, and what the executive needs to decide."
+          },
+          {
+            "id": "kp2",
+            "text": "Give the cause briefly and factually, without blaming people."
+          },
+          {
+            "id": "kp3",
+            "text": "Offer real options, for example cutting scope, moving the date or adding people, each with its cost and risk."
+          },
+          {
+            "id": "kp4",
+            "text": "Recommend one option and say why."
+          },
+          {
+            "id": "kp5",
+            "text": "State what is still unknown and when it will be known."
+          },
+          {
+            "id": "kp6",
+            "text": "Close with the decision needed, by when, and the next step."
+          }
+        ],
+        "acceptable_alternatives": [
+          {
+            "id": "aa1",
+            "text": "Asking for a short follow-up meeting to decide, with the options sent in writing, is acceptable when the decision cannot be made in a minute."
+          }
+        ],
+        "common_errors": [
+          {
+            "id": "ce1",
+            "text": "Burying the delay after a long account of the work done."
+          },
+          {
+            "id": "ce2",
+            "text": "Stating a new date as certain when the estimate is still unknown."
+          }
+        ]
+      },
+      "follow_up_triggers": [
+        "If no recommendation was given, ask which option they would choose and why."
+      ],
+      "basis": "conceptual",
+      "answer_seconds": 60
+    }
+  ]
+}

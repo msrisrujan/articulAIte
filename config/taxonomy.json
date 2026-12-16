@@ -1,0 +1,545 @@
+{
+  "version": "0.1.0",
+  "domains": [
+    {
+      "id": "data_engineering",
+      "name": "Data engineering",
+      "kind": "technical",
+      "topics": [
+        {
+          "id": "de_pipelines",
+          "name": "Batch and streaming pipelines",
+          "keywords": [
+            "data pipeline",
+            "data pipelines",
+            "pipelines",
+            "etl",
+            "elt",
+            "batch processing",
+            "streaming",
+            "kafka",
+            "airflow",
+            "data engineering",
+            "ingestion"
+          ]
+        },
+        {
+          "id": "de_cdc",
+          "name": "Change data capture and incremental loads",
+          "keywords": [
+            "cdc",
+            "change data capture",
+            "incremental"
+          ]
+        },
+        {
+          "id": "de_schema",
+          "name": "Schema evolution and data contracts",
+          "keywords": [
+            "schema",
+            "data contract",
+            "data contracts",
+            "data modeling",
+            "data modelling"
+          ]
+        },
+        {
+          "id": "de_quality",
+          "name": "Data quality and reconciliation",
+          "keywords": [
+            "data quality",
+            "reconciliation",
+            "data integrity",
+            "data validation"
+          ]
+        },
+        {
+          "id": "de_lineage",
+          "name": "Lineage and observability",
+          "keywords": [
+            "lineage",
+            "data observability",
+            "data catalog",
+            "metadata management"
+          ]
+        },
+        {
+          "id": "de_recovery",
+          "name": "Replay, backfill and incident handling",
+          "keywords": [
+            "backfill",
+            "replay",
+            "reprocessing",
+            "data incident"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "system_design",
+      "name": "System design",
+      "kind": "technical",
+      "topics": [
+        {
+          "id": "sd_requirements_scale",
+          "name": "Requirements and scale",
+          "keywords": [
+            "scalability",
+            "scalable",
+            "high throughput",
+            "large scale",
+            "system design",
+            "architecture"
+          ]
+        },
+        {
+          "id": "sd_consistency_messaging",
+          "name": "Queues, ordering and consistency",
+          "keywords": [
+            "distributed systems",
+            "message queue",
+            "messaging",
+            "event-driven",
+            "consistency",
+            "idempotency"
+          ]
+        },
+        {
+          "id": "sd_caching_performance",
+          "name": "Caching and performance",
+          "keywords": [
+            "caching",
+            "cache",
+            "latency",
+            "performance tuning",
+            "performance"
+          ]
+        },
+        {
+          "id": "sd_reliability",
+          "name": "Reliability and disaster recovery",
+          "keywords": [
+            "reliability",
+            "disaster recovery",
+            "resilience",
+            "high availability",
+            "failover"
+          ]
+        },
+        {
+          "id": "sd_apis_tenancy",
+          "name": "APIs and multi-tenancy",
+          "keywords": [
+            "api design",
+            "apis",
+            "microservices",
+            "multi-tenant",
+            "multitenant"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cloud",
+      "name": "Cloud",
+      "kind": "technical",
+      "topics": [
+        {
+          "id": "cloud_architecture",
+          "name": "Cloud architecture",
+          "keywords": [
+            "aws",
+            "azure",
+            "gcp",
+            "google cloud",
+            "cloud architecture",
+            "cloud infrastructure",
+            "cloud"
+          ]
+        },
+        {
+          "id": "cloud_security",
+          "name": "Cloud security and access",
+          "keywords": [
+            "iam",
+            "cloud security",
+            "security",
+            "compliance",
+            "encryption",
+            "access control"
+          ]
+        },
+        {
+          "id": "cloud_cost",
+          "name": "Cloud cost",
+          "keywords": [
+            "finops",
+            "cloud cost",
+            "cost optimization",
+            "cost optimisation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai_engineering",
+      "name": "AI engineering",
+      "kind": "technical",
+      "topics": [
+        {
+          "id": "ai_rag",
+          "name": "Retrieval and grounding",
+          "keywords": [
+            "rag",
+            "retrieval-augmented",
+            "retrieval augmented",
+            "embeddings",
+            "vector database",
+            "vector search"
+          ]
+        },
+        {
+          "id": "ai_agents",
+          "name": "Agents and tools",
+          "keywords": [
+            "agentic",
+            "ai agents",
+            "agents",
+            "tool use",
+            "mcp",
+            "model context protocol",
+            "orchestration"
+          ]
+        },
+        {
+          "id": "ai_evals",
+          "name": "Evaluation of AI systems",
+          "keywords": [
+            "evals",
+            "llm evaluation",
+            "model evaluation",
+            "ai quality"
+          ]
+        },
+        {
+          "id": "ai_governance",
+          "name": "AI governance and safety",
+          "keywords": [
+            "ai governance",
+            "responsible ai",
+            "model risk",
+            "guardrails",
+            "ai safety",
+            "ai ethics"
+          ]
+        },
+        {
+          "id": "ai_llmops",
+          "name": "Models, cost and operations",
+          "keywords": [
+            "llm",
+            "llms",
+            "large language model",
+            "generative ai",
+            "genai",
+            "gen ai",
+            "prompt engineering",
+            "fine-tuning",
+            "mlops",
+            "machine learning"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "platform_engineering",
+      "name": "Software and platform engineering",
+      "kind": "technical",
+      "topics": [
+        {
+          "id": "pe_delivery",
+          "name": "Delivery, CI/CD and testing",
+          "keywords": [
+            "ci/cd",
+            "sdlc",
+            "devops",
+            "continuous delivery",
+            "test automation",
+            "release management"
+          ]
+        },
+        {
+          "id": "pe_operations",
+          "name": "Incidents, SLOs and operations",
+          "keywords": [
+            "incident response",
+            "incident management",
+            "on-call",
+            "slo",
+            "slos",
+            "sre",
+            "observability"
+          ]
+        },
+        {
+          "id": "pe_platform",
+          "name": "Platform as a product",
+          "keywords": [
+            "platform engineering",
+            "developer experience",
+            "internal platform",
+            "developer productivity"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "leadership",
+      "name": "Leadership",
+      "kind": "leadership",
+      "topics": [
+        {
+          "id": "lead_strategy",
+          "name": "Strategy and operating model",
+          "keywords": [
+            "strategy",
+            "strategic",
+            "roadmap",
+            "vision",
+            "operating model",
+            "build vs buy"
+          ]
+        },
+        {
+          "id": "lead_people",
+          "name": "Hiring, coaching and performance",
+          "keywords": [
+            "hiring",
+            "coaching",
+            "mentoring",
+            "mentor",
+            "performance management",
+            "talent",
+            "team building",
+            "people management",
+            "develop leaders",
+            "hire",
+            "coach",
+            "manage performance",
+            "lead a team",
+            "manage a team",
+            "managing a team",
+            "grow the team"
+          ]
+        },
+        {
+          "id": "lead_delegation",
+          "name": "Delegation and accountability",
+          "keywords": [
+            "delegation",
+            "delegate",
+            "accountability",
+            "empower",
+            "autonomy"
+          ]
+        },
+        {
+          "id": "lead_budget",
+          "name": "Budget, ROI and vendors",
+          "keywords": [
+            "budget",
+            "p&l",
+            "roi",
+            "vendor management",
+            "vendors",
+            "business case",
+            "financial"
+          ]
+        },
+        {
+          "id": "lead_change",
+          "name": "Change and transformation",
+          "keywords": [
+            "change management",
+            "transformation",
+            "reorganization",
+            "reorganisation",
+            "ai-native",
+            "modernization",
+            "modernisation"
+          ]
+        },
+        {
+          "id": "lead_stakeholders",
+          "name": "Stakeholders and influence",
+          "keywords": [
+            "stakeholder",
+            "stakeholders",
+            "cross-functional",
+            "influence",
+            "alignment",
+            "partner with",
+            "collaborate",
+            "influencing"
+          ]
+        },
+        {
+          "id": "lead_crisis",
+          "name": "Crisis and incident leadership",
+          "keywords": [
+            "crisis",
+            "escalation",
+            "escalations",
+            "major incident"
+          ]
+        },
+        {
+          "id": "lead_prioritization",
+          "name": "Prioritization and portfolio",
+          "keywords": [
+            "prioritization",
+            "prioritisation",
+            "prioritize",
+            "prioritise",
+            "portfolio",
+            "trade-offs",
+            "tradeoffs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "product_leadership",
+      "name": "Product leadership",
+      "kind": "leadership",
+      "topics": [
+        {
+          "id": "prod_discovery",
+          "name": "Discovery and customers",
+          "keywords": [
+            "product discovery",
+            "customer research",
+            "user research",
+            "jobs-to-be-done",
+            "customer needs"
+          ]
+        },
+        {
+          "id": "prod_strategy",
+          "name": "Product strategy and outcomes",
+          "keywords": [
+            "product strategy",
+            "product roadmap",
+            "product management",
+            "okr",
+            "okrs",
+            "outcomes"
+          ]
+        },
+        {
+          "id": "prod_experimentation",
+          "name": "Experimentation and adoption",
+          "keywords": [
+            "experimentation",
+            "a/b testing",
+            "adoption",
+            "product metrics"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "executive_communication",
+      "name": "Executive communication",
+      "kind": "leadership",
+      "topics": [
+        {
+          "id": "exec_briefing",
+          "name": "Executive briefings",
+          "keywords": [
+            "executive communication",
+            "board",
+            "c-suite",
+            "executive team",
+            "senior leadership",
+            "executive presence",
+            "present to",
+            "executives",
+            "executive stakeholders",
+            "executive audience",
+            "board of directors"
+          ]
+        },
+        {
+          "id": "exec_translation",
+          "name": "Translating between technical and business audiences",
+          "keywords": [
+            "business audience",
+            "non-technical",
+            "storytelling",
+            "communicate complex",
+            "communication skills",
+            "strong communication",
+            "communicator",
+            "written and verbal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "behavioral",
+      "name": "Behavioral",
+      "kind": "behavioral",
+      "topics": [
+        {
+          "id": "beh_judgment",
+          "name": "Judgment under ambiguity",
+          "keywords": [
+            "ambiguity",
+            "ambiguous",
+            "judgment",
+            "decision-making",
+            "decision making"
+          ]
+        },
+        {
+          "id": "beh_conflict",
+          "name": "Conflict and disagreement",
+          "keywords": [
+            "conflict",
+            "disagreement",
+            "difficult conversations",
+            "handling conflict"
+          ]
+        },
+        {
+          "id": "beh_failure",
+          "name": "Failure and learning",
+          "keywords": [
+            "failure",
+            "learn from mistakes",
+            "resilient"
+          ]
+        },
+        {
+          "id": "beh_influence",
+          "name": "Influence without authority",
+          "keywords": [
+            "influence without authority",
+            "matrixed",
+            "lead through influence"
+          ]
+        },
+        {
+          "id": "beh_growth",
+          "name": "Feedback and growth",
+          "keywords": [
+            "feedback",
+            "growth mindset",
+            "self-awareness"
+          ]
+        }
+      ]
+    }
+  ]
+}

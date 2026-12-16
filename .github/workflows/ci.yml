@@ -1,0 +1,97 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v6
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Install dependencies
+        run: uv --directory backend sync --frozen
+      - name: Lint
+        run: |
+          uv --directory backend run ruff check app ../tests ../scripts
+          uv --directory backend run ruff format --check app ../tests ../scripts
+      - name: Type check
+        run: uv --directory backend run mypy app
+      - name: Tests (mock gateway only, no model calls)
+        run: uv --directory backend run pytest -q
+      - name: Fresh-database migration
+        env:
+          ARTICULAITE_DATA_DIR: ${{ runner.temp }}/articulaite-data
+        run: uv --directory backend run alembic upgrade head
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: No secrets in the bundle
+        run: |
+          if grep -RIl -E "sk-ant-|ANTHROPIC_API_KEY|CLAUDE_CODE_OAUTH" dist; then
+            echo "Possible secret in frontend bundle"; exit 1
+          fi
+
+  e2e:
+    # The real UI against a real local backend in mock mode with the labelled test
+    # speech provider: no model is called and no Claude sign-in exists on the runner.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: uv --directory backend sync --frozen
+      - run: npm ci
+        working-directory: frontend
+      - name: Install test browsers
+        run: npx playwright install --with-deps chromium webkit
+        working-directory: frontend
+      - name: Browser tests (Chromium and WebKit)
+        run: npx playwright test --trace off
+        working-directory: frontend
+
+  api-types:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: uv --directory backend sync --frozen
+      - run: npm ci
+        working-directory: frontend
+      - name: Generated API types match the backend
+        run: |
+          make api-types
+          git diff --exit-code -- frontend/src/types/generated.ts

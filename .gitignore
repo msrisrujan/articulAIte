@@ -1,0 +1,29 @@
+# Local data, models, caches and secrets never go in git (spec section 13).
+data/
+models/
+.env
+.env.*
+!.env.example
+*.sqlite3
+*.sqlite3-*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+frontend/dist/
+frontend/e2e/.work/
+frontend/test-results/
+frontend/playwright-report/
+*.tsbuildinfo
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

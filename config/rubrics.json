@@ -1,0 +1,990 @@
+{
+  "schema_version": "1.0",
+  "rubrics": [
+    {
+      "id": "technical",
+      "name": "Technical depth",
+      "version": "0.1.0",
+      "status": "draft",
+      "modes": [
+        "technical_deep_dive",
+        "technical_teach_back",
+        "system_design_defense"
+      ],
+      "critical_error_cap": 59,
+      "notes": "Draft for review. Anchor wording follows spec section 7.1 and must be calibrated with human-reviewed cases (milestone 3). Delivery is null, not zero, for text-only answers.",
+      "criteria": [
+        {
+          "id": "correctness",
+          "name": "Technical correctness",
+          "description": "Claims are accurate against the question key or cited sources. Confirmed critical errors cap the overall score.",
+          "weight": 20,
+          "judge": "domain",
+          "required": true,
+          "voice_only": false,
+          "critical_error_capable": true,
+          "evidence": [
+            "transcript",
+            "source",
+            "question_objective"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on technical correctness despite a clear opportunity.",
+            "2": "Materially deficient: technical correctness is mostly missing or wrong.",
+            "4": "Partial: addresses technical correctness only at a foundational level.",
+            "6": "Competent on technical correctness, with material gaps.",
+            "8": "Strong: technical correctness is specific and applicable to the question.",
+            "10": "Exceptional: technical correctness is complete for this context and audience."
+          }
+        },
+        {
+          "id": "depth",
+          "name": "Implementation depth",
+          "description": "Explains how it actually works: mechanisms, data flow, concrete configuration or code-level choices.",
+          "weight": 15,
+          "judge": "domain",
+          "required": true,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript",
+            "question_objective"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on implementation depth despite a clear opportunity.",
+            "2": "Materially deficient: implementation depth is mostly missing or wrong.",
+            "4": "Partial: addresses implementation depth only at a foundational level.",
+            "6": "Competent on implementation depth, with material gaps.",
+            "8": "Strong: implementation depth is specific and applicable to the question.",
+            "10": "Exceptional: implementation depth is complete for this context and audience."
+          }
+        },
+        {
+          "id": "failure_modes",
+          "name": "Failure modes and diagnosis",
+          "description": "Names likely failures, the evidence used to diagnose them, and recovery steps.",
+          "weight": 15,
+          "judge": "domain",
+          "required": false,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript",
+            "question_objective"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on failure modes and diagnosis despite a clear opportunity.",
+            "2": "Materially deficient: failure modes and diagnosis is mostly missing or wrong.",
+            "4": "Partial: addresses failure modes and diagnosis only at a foundational level.",
+            "6": "Competent on failure modes and diagnosis, with material gaps.",
+            "8": "Strong: failure modes and diagnosis is specific and applicable to the question.",
+            "10": "Exceptional: failure modes and diagnosis is complete for this context and audience."
+          }
+        },
+        {
+          "id": "tradeoffs",
+          "name": "Trade-offs and decisions",
+          "description": "Compares alternatives and justifies a decision with explicit trade-offs and assumptions.",
+          "weight": 15,
+          "judge": "domain",
+          "required": false,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript",
+            "question_objective"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on trade-off reasoning despite a clear opportunity.",
+            "2": "Materially deficient: trade-off reasoning is mostly missing or wrong.",
+            "4": "Partial: addresses trade-off reasoning only at a foundational level.",
+            "6": "Competent on trade-off reasoning, with material gaps.",
+            "8": "Strong: trade-off reasoning is specific and applicable to the question.",
+            "10": "Exceptional: trade-off reasoning is complete for this context and audience."
+          }
+        },
+        {
+          "id": "structure",
+          "name": "Structure",
+          "description": "Answer is organized and signposted; the listener can follow the path from problem to decision.",
+          "weight": 10,
+          "judge": "articulation",
+          "required": false,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on answer structure despite a clear opportunity.",
+            "2": "Materially deficient: answer structure is mostly missing or wrong.",
+            "4": "Partial: addresses answer structure only at a foundational level.",
+            "6": "Competent on answer structure, with material gaps.",
+            "8": "Strong: answer structure is specific and applicable to the question.",
+            "10": "Exceptional: answer structure is complete for this context and audience."
+          }
+        },
+        {
+          "id": "concision",
+          "name": "Concision",
+          "description": "No padding or repetition; detail is proportional to the question and time.",
+          "weight": 10,
+          "judge": "articulation",
+          "required": false,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on concision despite a clear opportunity.",
+            "2": "Materially deficient: concision is mostly missing or wrong.",
+            "4": "Partial: addresses concision only at a foundational level.",
+            "6": "Competent on concision, with material gaps.",
+            "8": "Strong: concision is specific and applicable to the question.",
+            "10": "Exceptional: concision is complete for this context and audience."
+          }
+        },
+        {
+          "id": "audience_translation",
+          "name": "Audience translation",
+          "description": "Connects technical points to business impact when the context calls for it.",
+          "weight": 5,
+          "judge": "articulation",
+          "required": false,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript",
+            "question_objective"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on translation to business impact despite a clear opportunity.",
+            "2": "Materially deficient: translation to business impact is mostly missing or wrong.",
+            "4": "Partial: addresses translation to business impact only at a foundational level.",
+            "6": "Competent on translation to business impact, with material gaps.",
+            "8": "Strong: translation to business impact is specific and applicable to the question.",
+            "10": "Exceptional: translation to business impact is complete for this context and audience."
+          }
+        },
+        {
+          "id": "delivery",
+          "name": "Delivery",
+          "description": "Observable delivery from measured audio: pace, pauses, fillers (lower bound), audio quality. Never infers confidence, emotion or personality.",
+          "weight": 10,
+          "judge": "acoustic",
+          "required": false,
+          "voice_only": true,
+          "critical_error_capable": false,
+          "evidence": [
+            "metric"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on measured delivery despite a clear opportunity.",
+            "2": "Materially deficient: measured delivery is mostly missing or wrong.",
+            "4": "Partial: addresses measured delivery only at a foundational level.",
+            "6": "Competent on measured delivery, with material gaps.",
+            "8": "Strong: measured delivery is specific and applicable to the question.",
+            "10": "Exceptional: measured delivery is complete for this context and audience."
+          }
+        }
+      ]
+    },
+    {
+      "id": "leadership",
+      "name": "Leadership judgment",
+      "version": "0.1.0",
+      "status": "draft",
+      "modes": [
+        "leadership_scenario",
+        "executive_briefing"
+      ],
+      "notes": "Draft for review. Anchor wording follows spec section 7.1 and must be calibrated with human-reviewed cases (milestone 3). Delivery is null, not zero, for text-only answers.",
+      "criteria": [
+        {
+          "id": "decision_ownership",
+          "name": "Decision ownership",
+          "description": "States a clear decision or recommendation and owns it, including what would change it.",
+          "weight": 20,
+          "judge": "domain",
+          "required": true,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript",
+            "question_objective"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on decision ownership despite a clear opportunity.",
+            "2": "Materially deficient: decision ownership is mostly missing or wrong.",
+            "4": "Partial: addresses decision ownership only at a foundational level.",
+            "6": "Competent on decision ownership, with material gaps.",
+            "8": "Strong: decision ownership is specific and applicable to the question.",
+            "10": "Exceptional: decision ownership is complete for this context and audience."
+          }
+        },
+        {
+          "id": "business_impact",
+          "name": "Strategy and business impact",
+          "description": "Links the decision to strategy, outcomes, cost or risk in measurable terms; unknown numbers stay unknown.",
+          "weight": 20,
+          "judge": "domain",
+          "required": true,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript",
+            "question_objective"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on strategic and business framing despite a clear opportunity.",
+            "2": "Materially deficient: strategic and business framing is mostly missing or wrong.",
+            "4": "Partial: addresses strategic and business framing only at a foundational level.",
+            "6": "Competent on strategic and business framing, with material gaps.",
+            "8": "Strong: strategic and business framing is specific and applicable to the question.",
+            "10": "Exceptional: strategic and business framing is complete for this context and audience."
+          }
+        },
+        {
+          "id": "stakeholders",
+          "name": "Stakeholder influence",
+          "description": "Identifies stakeholders, their interests and how alignment is built.",
+          "weight": 15,
+          "judge": "domain",
+          "required": false,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript",
+            "question_objective"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on stakeholder handling despite a clear opportunity.",
+            "2": "Materially deficient: stakeholder handling is mostly missing or wrong.",
+            "4": "Partial: addresses stakeholder handling only at a foundational level.",
+            "6": "Competent on stakeholder handling, with material gaps.",
+            "8": "Strong: stakeholder handling is specific and applicable to the question.",
+            "10": "Exceptional: stakeholder handling is complete for this context and audience."
+          }
+        },
+        {
+          "id": "people_judgment",
+          "name": "People judgment",
+          "description": "Handles delegation, accountability, coaching or conflict with fairness and clarity.",
+          "weight": 15,
+          "judge": "domain",
+          "required": false,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript",
+            "question_objective"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on people judgment despite a clear opportunity.",
+            "2": "Materially deficient: people judgment is mostly missing or wrong.",
+            "4": "Partial: addresses people judgment only at a foundational level.",
+            "6": "Competent on people judgment, with material gaps.",
+            "8": "Strong: people judgment is specific and applicable to the question.",
+            "10": "Exceptional: people judgment is complete for this context and audience."
+          }
+        },
+        {
+          "id": "risk",
+          "name": "Risk and trade-offs",
+          "description": "Surfaces risks, mitigations and stop criteria without hiding uncertainty.",
+          "weight": 10,
+          "judge": "domain",
+          "required": false,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript",
+            "question_objective"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on risk handling despite a clear opportunity.",
+            "2": "Materially deficient: risk handling is mostly missing or wrong.",
+            "4": "Partial: addresses risk handling only at a foundational level.",
+            "6": "Competent on risk handling, with material gaps.",
+            "8": "Strong: risk handling is specific and applicable to the question.",
+            "10": "Exceptional: risk handling is complete for this context and audience."
+          }
+        },
+        {
+          "id": "structure",
+          "name": "Executive structure",
+          "description": "Uses a fitting frame (BLUF, options, decision, ask) without forcing a template.",
+          "weight": 10,
+          "judge": "articulation",
+          "required": false,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on executive structure despite a clear opportunity.",
+            "2": "Materially deficient: executive structure is mostly missing or wrong.",
+            "4": "Partial: addresses executive structure only at a foundational level.",
+            "6": "Competent on executive structure, with material gaps.",
+            "8": "Strong: executive structure is specific and applicable to the question.",
+            "10": "Exceptional: executive structure is complete for this context and audience."
+          }
+        },
+        {
+          "id": "delivery",
+          "name": "Delivery",
+          "description": "Observable delivery from measured audio: pace, pauses, fillers (lower bound), audio quality. Never infers confidence, emotion or personality.",
+          "weight": 10,
+          "judge": "acoustic",
+          "required": false,
+          "voice_only": true,
+          "critical_error_capable": false,
+          "evidence": [
+            "metric"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on measured delivery despite a clear opportunity.",
+            "2": "Materially deficient: measured delivery is mostly missing or wrong.",
+            "4": "Partial: addresses measured delivery only at a foundational level.",
+            "6": "Competent on measured delivery, with material gaps.",
+            "8": "Strong: measured delivery is specific and applicable to the question.",
+            "10": "Exceptional: measured delivery is complete for this context and audience."
+          }
+        }
+      ]
+    },
+    {
+      "id": "behavioral",
+      "name": "Behavioral evidence",
+      "version": "0.1.0",
+      "status": "draft",
+      "modes": [
+        "behavioral_interview"
+      ],
+      "notes": "Draft for review. Anchor wording follows spec section 7.1 and must be calibrated with human-reviewed cases (milestone 3). Delivery is null, not zero, for text-only answers. Stories must use only user-confirmed facts.",
+      "criteria": [
+        {
+          "id": "star_completeness",
+          "name": "Situation to result",
+          "description": "Situation, task, action and result are all present and proportionate.",
+          "weight": 20,
+          "judge": "articulation",
+          "required": true,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on STAR completeness despite a clear opportunity.",
+            "2": "Materially deficient: STAR completeness is mostly missing or wrong.",
+            "4": "Partial: addresses STAR completeness only at a foundational level.",
+            "6": "Competent on STAR completeness, with material gaps.",
+            "8": "Strong: STAR completeness is specific and applicable to the question.",
+            "10": "Exceptional: STAR completeness is complete for this context and audience."
+          }
+        },
+        {
+          "id": "personal_ownership",
+          "name": "Personal ownership",
+          "description": "Separates the speaker's own actions and decisions from the team's.",
+          "weight": 20,
+          "judge": "domain",
+          "required": true,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript",
+            "question_objective"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on personal ownership despite a clear opportunity.",
+            "2": "Materially deficient: personal ownership is mostly missing or wrong.",
+            "4": "Partial: addresses personal ownership only at a foundational level.",
+            "6": "Competent on personal ownership, with material gaps.",
+            "8": "Strong: personal ownership is specific and applicable to the question.",
+            "10": "Exceptional: personal ownership is complete for this context and audience."
+          }
+        },
+        {
+          "id": "outcome",
+          "name": "Measurable outcome",
+          "description": "States results with confirmed evidence; missing metrics are acknowledged, never invented.",
+          "weight": 15,
+          "judge": "domain",
+          "required": false,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript",
+            "question_objective"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on evidence-backed outcomes despite a clear opportunity.",
+            "2": "Materially deficient: evidence-backed outcomes is mostly missing or wrong.",
+            "4": "Partial: addresses evidence-backed outcomes only at a foundational level.",
+            "6": "Competent on evidence-backed outcomes, with material gaps.",
+            "8": "Strong: evidence-backed outcomes is specific and applicable to the question.",
+            "10": "Exceptional: evidence-backed outcomes is complete for this context and audience."
+          }
+        },
+        {
+          "id": "reflection",
+          "name": "Reflection",
+          "description": "Explains what was learned and what would be done differently.",
+          "weight": 15,
+          "judge": "domain",
+          "required": false,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on reflection despite a clear opportunity.",
+            "2": "Materially deficient: reflection is mostly missing or wrong.",
+            "4": "Partial: addresses reflection only at a foundational level.",
+            "6": "Competent on reflection, with material gaps.",
+            "8": "Strong: reflection is specific and applicable to the question.",
+            "10": "Exceptional: reflection is complete for this context and audience."
+          }
+        },
+        {
+          "id": "relevance",
+          "name": "Relevance",
+          "description": "The story answers the competency the question targets.",
+          "weight": 10,
+          "judge": "articulation",
+          "required": false,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript",
+            "question_objective"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on relevance to the question despite a clear opportunity.",
+            "2": "Materially deficient: relevance to the question is mostly missing or wrong.",
+            "4": "Partial: addresses relevance to the question only at a foundational level.",
+            "6": "Competent on relevance to the question, with material gaps.",
+            "8": "Strong: relevance to the question is specific and applicable to the question.",
+            "10": "Exceptional: relevance to the question is complete for this context and audience."
+          }
+        },
+        {
+          "id": "concision",
+          "name": "Concision",
+          "description": "Fits the time; detail serves the point.",
+          "weight": 10,
+          "judge": "articulation",
+          "required": false,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on concision despite a clear opportunity.",
+            "2": "Materially deficient: concision is mostly missing or wrong.",
+            "4": "Partial: addresses concision only at a foundational level.",
+            "6": "Competent on concision, with material gaps.",
+            "8": "Strong: concision is specific and applicable to the question.",
+            "10": "Exceptional: concision is complete for this context and audience."
+          }
+        },
+        {
+          "id": "delivery",
+          "name": "Delivery",
+          "description": "Observable delivery from measured audio: pace, pauses, fillers (lower bound), audio quality. Never infers confidence, emotion or personality.",
+          "weight": 10,
+          "judge": "acoustic",
+          "required": false,
+          "voice_only": true,
+          "critical_error_capable": false,
+          "evidence": [
+            "metric"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on measured delivery despite a clear opportunity.",
+            "2": "Materially deficient: measured delivery is mostly missing or wrong.",
+            "4": "Partial: addresses measured delivery only at a foundational level.",
+            "6": "Competent on measured delivery, with material gaps.",
+            "8": "Strong: measured delivery is specific and applicable to the question.",
+            "10": "Exceptional: measured delivery is complete for this context and audience."
+          }
+        }
+      ]
+    },
+    {
+      "id": "presentation",
+      "name": "Presentation",
+      "version": "0.1.0",
+      "status": "draft",
+      "modes": [
+        "presentation_rehearsal"
+      ],
+      "scope": "session",
+      "notes": "Draft for review. Anchor wording follows spec section 7.1 and must be calibrated with human-reviewed cases (milestone 3). Delivery is null, not zero, for text-only answers. Used by the presentation studio in milestone 2a.",
+      "criteria": [
+        {
+          "id": "objective",
+          "name": "Clear objective",
+          "description": "The purpose and the decision or takeaway are stated early.",
+          "weight": 15,
+          "judge": "presentation",
+          "required": true,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript",
+            "question_objective"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on objective clarity despite a clear opportunity.",
+            "2": "Materially deficient: objective clarity is mostly missing or wrong.",
+            "4": "Partial: addresses objective clarity only at a foundational level.",
+            "6": "Competent on objective clarity, with material gaps.",
+            "8": "Strong: objective clarity is specific and applicable to the question.",
+            "10": "Exceptional: objective clarity is complete for this context and audience."
+          }
+        },
+        {
+          "id": "narrative",
+          "name": "Narrative structure",
+          "description": "Logical flow from context to insight to recommendation, with transitions.",
+          "weight": 20,
+          "judge": "presentation",
+          "required": true,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on narrative structure despite a clear opportunity.",
+            "2": "Materially deficient: narrative structure is mostly missing or wrong.",
+            "4": "Partial: addresses narrative structure only at a foundational level.",
+            "6": "Competent on narrative structure, with material gaps.",
+            "8": "Strong: narrative structure is specific and applicable to the question.",
+            "10": "Exceptional: narrative structure is complete for this context and audience."
+          }
+        },
+        {
+          "id": "audience_fit",
+          "name": "Audience fit",
+          "description": "Level of detail and vocabulary match the stated audience.",
+          "weight": 15,
+          "judge": "presentation",
+          "required": false,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript",
+            "question_objective"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on audience fit despite a clear opportunity.",
+            "2": "Materially deficient: audience fit is mostly missing or wrong.",
+            "4": "Partial: addresses audience fit only at a foundational level.",
+            "6": "Competent on audience fit, with material gaps.",
+            "8": "Strong: audience fit is specific and applicable to the question.",
+            "10": "Exceptional: audience fit is complete for this context and audience."
+          }
+        },
+        {
+          "id": "evidence_support",
+          "name": "Evidence",
+          "description": "Claims are supported by data or examples from the supplied material.",
+          "weight": 15,
+          "judge": "presentation",
+          "required": false,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript",
+            "source"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on evidence support despite a clear opportunity.",
+            "2": "Materially deficient: evidence support is mostly missing or wrong.",
+            "4": "Partial: addresses evidence support only at a foundational level.",
+            "6": "Competent on evidence support, with material gaps.",
+            "8": "Strong: evidence support is specific and applicable to the question.",
+            "10": "Exceptional: evidence support is complete for this context and audience."
+          }
+        },
+        {
+          "id": "ask",
+          "name": "Ask and closure",
+          "description": "Ends with a specific ask, decision or next step.",
+          "weight": 15,
+          "judge": "presentation",
+          "required": false,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on the closing ask despite a clear opportunity.",
+            "2": "Materially deficient: the closing ask is mostly missing or wrong.",
+            "4": "Partial: addresses the closing ask only at a foundational level.",
+            "6": "Competent on the closing ask, with material gaps.",
+            "8": "Strong: the closing ask is specific and applicable to the question.",
+            "10": "Exceptional: the closing ask is complete for this context and audience."
+          }
+        },
+        {
+          "id": "timing",
+          "name": "Timing",
+          "description": "Spoken duration fits the target window (measured, not inferred).",
+          "weight": 10,
+          "judge": "presentation",
+          "required": false,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "metric"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on timing against the target despite a clear opportunity.",
+            "2": "Materially deficient: timing against the target is mostly missing or wrong.",
+            "4": "Partial: addresses timing against the target only at a foundational level.",
+            "6": "Competent on timing against the target, with material gaps.",
+            "8": "Strong: timing against the target is specific and applicable to the question.",
+            "10": "Exceptional: timing against the target is complete for this context and audience."
+          }
+        },
+        {
+          "id": "delivery",
+          "name": "Delivery",
+          "description": "Observable delivery from measured audio: pace, pauses, fillers (lower bound), audio quality. Never infers confidence, emotion or personality.",
+          "weight": 10,
+          "judge": "acoustic",
+          "required": false,
+          "voice_only": true,
+          "critical_error_capable": false,
+          "evidence": [
+            "metric"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on measured delivery despite a clear opportunity.",
+            "2": "Materially deficient: measured delivery is mostly missing or wrong.",
+            "4": "Partial: addresses measured delivery only at a foundational level.",
+            "6": "Competent on measured delivery, with material gaps.",
+            "8": "Strong: measured delivery is specific and applicable to the question.",
+            "10": "Exceptional: measured delivery is complete for this context and audience."
+          }
+        }
+      ]
+    },
+    {
+      "id": "impromptu",
+      "name": "Impromptu articulation",
+      "version": "0.1.0",
+      "status": "draft",
+      "modes": [
+        "impromptu"
+      ],
+      "critical_error_cap": null,
+      "notes": "Draft for review. Judges clear thinking under a short time limit, not subject knowledge. Delivery is null, not zero, for text-only answers.",
+      "criteria": [
+        {
+          "id": "relevance",
+          "name": "Answers the question",
+          "description": "Addresses the question that was asked, directly and early.",
+          "weight": 20,
+          "judge": "articulation",
+          "required": true,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript",
+            "question_objective"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on relevance to the question despite a clear opportunity.",
+            "2": "Materially deficient: relevance to the question is mostly missing or wrong.",
+            "4": "Partial: addresses relevance to the question only at a foundational level.",
+            "6": "Competent on relevance to the question, with material gaps.",
+            "8": "Strong: relevance to the question is specific and applicable to the question.",
+            "10": "Exceptional: relevance to the question is complete for this context and audience."
+          }
+        },
+        {
+          "id": "position",
+          "name": "Clear position",
+          "description": "States one clear position or main point and stays with it.",
+          "weight": 20,
+          "judge": "articulation",
+          "required": true,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on a clear position despite a clear opportunity.",
+            "2": "Materially deficient: a clear position is mostly missing or wrong.",
+            "4": "Partial: addresses a clear position only at a foundational level.",
+            "6": "Competent on a clear position, with material gaps.",
+            "8": "Strong: a clear position is specific and applicable to the question.",
+            "10": "Exceptional: a clear position is complete for this context and audience."
+          }
+        },
+        {
+          "id": "structure",
+          "name": "Structure",
+          "description": "Uses a simple shape the listener can follow, for example point, reason, example, point.",
+          "weight": 20,
+          "judge": "articulation",
+          "required": false,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on answer structure despite a clear opportunity.",
+            "2": "Materially deficient: answer structure is mostly missing or wrong.",
+            "4": "Partial: addresses answer structure only at a foundational level.",
+            "6": "Competent on answer structure, with material gaps.",
+            "8": "Strong: answer structure is specific and applicable to the question.",
+            "10": "Exceptional: answer structure is complete for this context and audience."
+          }
+        },
+        {
+          "id": "support",
+          "name": "Support",
+          "description": "Backs the point with a concrete reason, example or number.",
+          "weight": 15,
+          "judge": "articulation",
+          "required": false,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on supporting detail despite a clear opportunity.",
+            "2": "Materially deficient: supporting detail is mostly missing or wrong.",
+            "4": "Partial: addresses supporting detail only at a foundational level.",
+            "6": "Competent on supporting detail, with material gaps.",
+            "8": "Strong: supporting detail is specific and applicable to the question.",
+            "10": "Exceptional: supporting detail is complete for this context and audience."
+          }
+        },
+        {
+          "id": "concision",
+          "name": "Concision",
+          "description": "Fits the time window with no padding, restarts or repetition.",
+          "weight": 15,
+          "judge": "articulation",
+          "required": false,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript",
+            "metric"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on concision despite a clear opportunity.",
+            "2": "Materially deficient: concision is mostly missing or wrong.",
+            "4": "Partial: addresses concision only at a foundational level.",
+            "6": "Competent on concision, with material gaps.",
+            "8": "Strong: concision is specific and applicable to the question.",
+            "10": "Exceptional: concision is complete for this context and audience."
+          }
+        },
+        {
+          "id": "delivery",
+          "name": "Delivery",
+          "description": "Observable delivery from measured audio: pace, pauses, fillers (lower bound), audio quality. Never infers confidence, emotion or personality.",
+          "weight": 10,
+          "judge": "acoustic",
+          "required": false,
+          "voice_only": true,
+          "critical_error_capable": false,
+          "evidence": [
+            "metric"
+          ],
+          "anchors": {
+            "0": "Contradicts or fails on measured delivery despite a clear opportunity.",
+            "2": "Materially deficient: measured delivery is mostly missing or wrong.",
+            "4": "Partial: addresses measured delivery only at a foundational level.",
+            "6": "Competent on measured delivery, with material gaps.",
+            "8": "Strong: measured delivery is specific and applicable to the question.",
+            "10": "Exceptional: measured delivery is complete for this context and audience."
+          }
+        }
+      ]
+    },
+    {
+      "id": "briefing",
+      "name": "Executive briefing",
+      "version": "0.1.0",
+      "status": "draft",
+      "modes": [
+        "executive_briefing"
+      ],
+      "critical_error_cap": null,
+      "notes": "Draft for review. Judges a short briefing to senior decision-makers: bottom line first, the decision needed, options, risk and honesty about what is unknown. Figures cannot be checked by the app, so nothing here caps a score. Delivery is null, not zero, for text-only answers.",
+      "criteria": [
+        {
+          "id": "bluf",
+          "name": "Bottom line up front",
+          "description": "Opens with the conclusion or the ask, in terms the audience cares about, before any background.",
+          "weight": 20,
+          "judge": "articulation",
+          "required": true,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript"
+          ],
+          "anchors": {
+            "0": "Never states a conclusion or an ask.",
+            "2": "The point only emerges at the end, or has to be inferred.",
+            "4": "The point is stated, but after substantial background.",
+            "6": "The point comes early but is hedged or mixed with detail.",
+            "8": "Opens with a clear conclusion or ask in business terms.",
+            "10": "Opens with a precise conclusion and ask, and everything after it supports it."
+          }
+        },
+        {
+          "id": "decision_ask",
+          "name": "Decision and ask",
+          "description": "Says exactly what decision or support is needed from the audience, by when, and what happens next.",
+          "weight": 20,
+          "judge": "domain",
+          "required": true,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript",
+            "question_objective"
+          ],
+          "anchors": {
+            "0": "No decision or ask, or one that contradicts the rest of the briefing.",
+            "2": "An ask is implied but the audience could not act on it.",
+            "4": "States an ask without amount, owner or timing.",
+            "6": "States a clear ask but leaves out timing or the next step.",
+            "8": "States the decision needed, by when, and the next step.",
+            "10": "The ask is specific, sized, timed, and the audience knows exactly what follows either answer."
+          }
+        },
+        {
+          "id": "options_tradeoffs",
+          "name": "Options and trade-offs",
+          "description": "Shows the alternatives that were considered, including doing nothing, and why this one.",
+          "weight": 15,
+          "judge": "domain",
+          "required": false,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript",
+            "question_objective"
+          ],
+          "anchors": {
+            "0": "Presents the proposal as the only possibility when alternatives clearly exist.",
+            "2": "Mentions no alternative.",
+            "4": "Names an alternative without comparing it.",
+            "6": "Compares alternatives on one dimension.",
+            "8": "Compares the real alternatives, including doing nothing, on cost, benefit and risk.",
+            "10": "The comparison makes the recommendation follow, and says what would change it."
+          }
+        },
+        {
+          "id": "risk_uncertainty",
+          "name": "Risk and uncertainty",
+          "description": "States the main risks, what is not known, how risk is governed and when to stop. Does not present unknown figures as facts.",
+          "weight": 15,
+          "judge": "domain",
+          "required": false,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript",
+            "question_objective"
+          ],
+          "anchors": {
+            "0": "Claims there is no risk, or hides a known uncertainty.",
+            "2": "Risks and unknowns are not mentioned.",
+            "4": "Mentions risk in general terms only.",
+            "6": "Names specific risks but not how they are managed or what is unknown.",
+            "8": "Names the main risks and unknowns with how each is managed.",
+            "10": "Separates known from unknown precisely, with governance and clear stop criteria."
+          }
+        },
+        {
+          "id": "business_framing",
+          "name": "Business framing",
+          "description": "Puts the problem and the benefit in business terms with a measurable target, not in technical detail.",
+          "weight": 10,
+          "judge": "domain",
+          "required": false,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript",
+            "question_objective"
+          ],
+          "anchors": {
+            "0": "Framed entirely in technical terms the audience cannot use.",
+            "2": "Business impact is absent.",
+            "4": "Business impact is asserted without any measure.",
+            "6": "States impact with a measure but no baseline or target.",
+            "8": "States the problem, a measurable target and how it will be measured.",
+            "10": "Impact, target, baseline and measurement are all explicit and sized for this audience."
+          }
+        },
+        {
+          "id": "concision",
+          "name": "Concision",
+          "description": "Uses the time available well: no repetition, no detail the audience does not need.",
+          "weight": 10,
+          "judge": "articulation",
+          "required": false,
+          "voice_only": false,
+          "critical_error_capable": false,
+          "evidence": [
+            "transcript",
+            "metric"
+          ],
+          "anchors": {
+            "0": "Runs far over the time or never reaches the point.",
+            "2": "Mostly detail the audience does not need.",
+            "4": "Covers the essentials but with clear repetition or digression.",
+            "6": "Fits the time with some unnecessary detail.",
+            "8": "Tight: every part serves the decision.",
+            "10": "Tight and complete inside the time, with nothing to cut."
+          }
+        },
+        {
+          "id": "delivery",
+          "name": "Delivery",
+          "description": "Measured pace, pauses and fillers support a clear, steady briefing.",
+          "weight": 10,
+          "judge": "acoustic",
+          "required": false,
+          "voice_only": true,
+          "critical_error_capable": false,
+          "evidence": [
+            "metric"
+          ],
+          "anchors": {
+            "0": "Measurements show delivery that prevents understanding.",
+            "2": "Measurements show delivery that materially gets in the way.",
+            "4": "Measurements show uneven delivery.",
+            "6": "Measurements show adequate delivery with clear room to improve.",
+            "8": "Measurements show steady, clear delivery.",
+            "10": "Measurements show delivery that is consistently controlled throughout."
+          }
+        }
+      ]
+    }
+  ]
+}

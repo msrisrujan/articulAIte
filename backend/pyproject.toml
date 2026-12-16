@@ -1,0 +1,70 @@
+[project]
+name = "articulaite-backend"
+version = "0.1.0"
+description = "ArticulAIte backend"
+requires-python = ">=3.11"
+dependencies = [
+    "alembic>=1.20.1",
+    "anthropic>=0.80",
+    "claude-agent-sdk==0.2.190",
+    "defusedxml>=0.7",
+    "fastapi==0.166.0",
+    "faster-whisper==1.2.1",
+    "jsonschema>=4.23",
+    "kokoro-onnx==0.6.1",
+    "numpy>=2.4.6",
+    "openai>=1.60",
+    "praat-parselmouth==0.4.7",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.16.4",
+    "pypdf>=6",
+    "sqlalchemy>=2.1.10",
+    "uvicorn[standard]>=0.56.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.6",
+    "types-defusedxml>=0.7.0.20260504",
+    "types-jsonschema>=4.26.0.20261006",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["../tests"]
+pythonpath = [".", "../tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "live: calls the real Claude Agent SDK (opt-in with RUN_LIVE_SDK_TESTS=1)",
+    "security: the security regression suite (spec 16); run it alone with `make security-test`",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "BLE"]
+ignore = ["S101", "S603", "S311"]
+
+[tool.ruff.lint.per-file-ignores]
+"../tests/**" = ["S", "B", "E402"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+plugins = ["pydantic.mypy"]
+exclude = ["migrations/"]
+
+[[tool.mypy.overrides]]
+module = ["claude_agent_sdk.*"]
+follow_untyped_imports = true
+
+[[tool.mypy.overrides]]
+module = ["faster_whisper", "faster_whisper.*", "parselmouth", "parselmouth.*"]
+ignore_missing_imports = true

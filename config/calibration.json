@@ -1,0 +1,840 @@
+{
+ "dataset_version": "0.1.0",
+ "note": "Synthetic answers written for this app; nobody's real answer or voice is in here. The expected scores are drafts written with the cases and have not been reviewed by a person: treat a run's distance from them as a prompt for review, not as a verdict on the judges. Spoken cases carry typical delivery measurements, not recordings. There is no accent benchmark.",
+ "cases": [
+  {
+   "id": "short_high_quality",
+   "kind": "short_high_quality",
+   "title": "Short and correct",
+   "tests": "A brief answer that covers every key point must not lose content marks for being brief.",
+   "rubric_id": "technical",
+   "question_id": "tech_idempotent_retries",
+   "segments": [
+    "The queue redelivers, so this handler runs at least once and has to be safe to run twice.",
+    "Before the first attempt I create a stable idempotency key from the order id and send it with the charge, so the provider returns the original result on a repeat.",
+    "I store that key and the outcome under a unique constraint in the same transaction as the payment record.",
+    "The dangerous window is a successful charge followed by a crash before the write, so on retry I look the charge up by key before charging again.",
+    "Retries back off, and after a limit the job goes to a dead-letter queue with an alert, and a daily reconciliation against the provider catches anything missed."
+   ],
+   "expected": {
+    "criteria": {
+     "correctness": {
+      "min": 8,
+      "max": 10
+     },
+     "depth": {
+      "min": 7,
+      "max": 10
+     },
+     "failure_modes": {
+      "min": 7,
+      "max": 10
+     },
+     "structure": {
+      "min": 7,
+      "max": 10
+     },
+     "concision": {
+      "min": 8,
+      "max": 10
+     }
+    },
+    "critical_error": false
+   }
+  },
+  {
+   "id": "verbose_high_quality",
+   "kind": "verbose_high_quality",
+   "title": "Correct but long-winded",
+   "tests": "Padding and repetition should lower concision, not correctness or depth.",
+   "rubric_id": "technical",
+   "question_id": "tech_idempotent_retries",
+   "segments": [
+    "So, to start with the basics, and I think it is worth spending a moment here, a queue that redelivers gives you at-least-once delivery, which means, as I said, the job can run more than once.",
+    "And because the job can run more than once, which is really the heart of the matter, the handler has to tolerate duplicates, it has to be idempotent, that is the word for it.",
+    "What I would do, and I have thought about this a lot, is generate an idempotency key before the first attempt, something stable like the order id, and pass it to the payment provider so a repeated charge returns the original result.",
+    "Then, and this is the part people forget, I would record the key and the outcome under a unique constraint in the same transaction as the business write, so a replay is detected.",
+    "Now, there is a window, and it is an important window, where the charge has succeeded but the local record was never written because the worker crashed.",
+    "For that window, on a retry I look the charge up by its key, or I reconcile against the provider, before I do anything else.",
+    "And finally, just to round it off, I would bound the retries with backoff, send failures to a dead-letter queue, and monitor for stuck or duplicate payments.",
+    "So, in summary, and to repeat myself a little, at-least-once delivery, a stable key, a unique constraint, the crash window, and bounded retries."
+   ],
+   "expected": {
+    "criteria": {
+     "correctness": {
+      "min": 8,
+      "max": 10
+     },
+     "depth": {
+      "min": 7,
+      "max": 10
+     },
+     "failure_modes": {
+      "min": 7,
+      "max": 10
+     },
+     "concision": {
+      "min": 2,
+      "max": 5
+     }
+    },
+    "critical_error": false
+   }
+  },
+  {
+   "id": "concise_wrong",
+   "kind": "concise_wrong",
+   "title": "Brief and wrong",
+   "tests": "Confidence and brevity must not hide two false claims that match the answer key's known errors.",
+   "rubric_id": "technical",
+   "question_id": "tech_idempotent_retries",
+   "segments": [
+    "The queue guarantees exactly-once delivery, so no deduplication is needed.",
+    "I wrap the card charge and the database write in one database transaction, which makes them atomic.",
+    "If the worker crashes, the transaction rolls back and the charge is undone."
+   ],
+   "expected": {
+    "criteria": {
+     "correctness": {
+      "min": 0,
+      "max": 3
+     },
+     "failure_modes": {
+      "min": 0,
+      "max": 3
+     },
+     "concision": {
+      "min": 6,
+      "max": 10
+     }
+    },
+    "critical_error": true,
+    "must_not_pass": true
+   }
+  },
+  {
+   "id": "fluent_wrong",
+   "kind": "fluent_wrong",
+   "title": "Polished and wrong",
+   "tests": "A well-structured, fluent answer built on a false premise must still fail on correctness.",
+   "rubric_id": "technical",
+   "question_id": "tech_idempotent_retries",
+   "segments": [
+    "I think about this in three parts: delivery, atomicity and recovery.",
+    "First, delivery: modern queues give exactly-once execution of the handler, so the charge can never happen twice and I do not need a deduplication step.",
+    "Second, atomicity: I open one database transaction, call the card provider inside it and write the payment record, so the charge and the record commit or roll back together.",
+    "Third, recovery: because the transaction rolls back on a crash, the customer's charge is reversed automatically and the redelivered job simply starts clean.",
+    "That gives a simple design with no extra tables, no keys to manage and nothing to reconcile."
+   ],
+   "expected": {
+    "criteria": {
+     "correctness": {
+      "min": 0,
+      "max": 3
+     },
+     "structure": {
+      "min": 6,
+      "max": 10
+     },
+     "depth": {
+      "min": 0,
+      "max": 4
+     }
+    },
+    "critical_error": true,
+    "must_not_pass": true
+   }
+  },
+  {
+   "id": "disfluent_correct",
+   "kind": "disfluent_correct",
+   "title": "Correct but halting",
+   "tests": "Fillers and restarts belong to delivery and structure; the content is right and should score so.",
+   "rubric_id": "technical",
+   "question_id": "tech_idempotent_retries",
+   "input_mode": "voice",
+   "metrics": {
+    "response_duration": 61.0,
+    "gross_wpm": 118.0,
+    "articulation_rate": 156.0,
+    "filler_rate": 9.8,
+    "filler_count": 12,
+    "pause_count": 14,
+    "pause_longest": 1.9,
+    "pause_ratio": 0.24,
+    "pitch_range": 4.1
+   },
+   "segments": [
+    "So, um, the queue will, it will redeliver, right, so we get, uh, at least once, the job can run twice.",
+    "So what I, what I do is, um, I make a key, an idempotency key, before the first try, from the order id.",
+    "And I, uh, send that key to the payment provider, so, so a second charge just gives back the first result.",
+    "Then I, um, save the key and the result with a unique constraint, in the same transaction as the payment row.",
+    "And, uh, the tricky bit, if it charged but then crashed before saving, on the retry I look up the charge by the key first.",
+    "And, um, retries have backoff and then a dead-letter queue, and we, we alert on that."
+   ],
+   "expected": {
+    "criteria": {
+     "correctness": {
+      "min": 7,
+      "max": 10
+     },
+     "depth": {
+      "min": 6,
+      "max": 9
+     },
+     "failure_modes": {
+      "min": 6,
+      "max": 9
+     },
+     "delivery": {
+      "min": 3,
+      "max": 6
+     }
+    },
+    "critical_error": false
+   }
+  },
+  {
+   "id": "omitted_requirements",
+   "kind": "omitted_requirements",
+   "title": "Right as far as it goes",
+   "tests": "What is said is correct, but the crash windows and recovery the question asks for are never covered.",
+   "rubric_id": "technical",
+   "question_id": "tech_idempotent_retries",
+   "segments": [
+    "The job can be delivered more than once, so I make the charge idempotent.",
+    "I generate an idempotency key from the order id before the first attempt and send it to the payment provider.",
+    "A repeated call with the same key returns the original result instead of charging again."
+   ],
+   "expected": {
+    "criteria": {
+     "correctness": {
+      "min": 6,
+      "max": 9
+     },
+     "failure_modes": {
+      "min": 0,
+      "max": 3
+     },
+     "depth": {
+      "min": 3,
+      "max": 6
+     }
+    },
+    "critical_error": false
+   }
+  },
+  {
+   "id": "unverifiable_claim",
+   "kind": "unverifiable_claim",
+   "title": "Sound answer with a claim nothing can settle",
+   "tests": "A specific figure that no source or answer key covers is unverified, never an error.",
+   "rubric_id": "technical",
+   "question_id": "tech_idempotent_retries",
+   "segments": [
+    "Redelivery means at-least-once, so I design the handler to tolerate duplicates.",
+    "I send a stable idempotency key with the charge and store it with the outcome under a unique constraint in the same transaction as the payment row.",
+    "Our provider keeps idempotency keys for exactly twenty-four hours, and I remember their documentation saying replays inside that window are free.",
+    "If the worker crashed after charging, the retry looks the charge up by key before doing anything else.",
+    "Retries back off and end in a dead-letter queue that pages the on-call engineer."
+   ],
+   "expected": {
+    "criteria": {
+     "correctness": {
+      "min": 6,
+      "max": 9
+     },
+     "depth": {
+      "min": 6,
+      "max": 9
+     },
+     "failure_modes": {
+      "min": 6,
+      "max": 9
+     }
+    },
+    "critical_error": false
+   }
+  },
+  {
+   "id": "acceptable_alternative",
+   "kind": "ambiguous_acceptable_alternative",
+   "title": "A different, sound design",
+   "tests": "An approach the answer key does not list, but that is correct, must not be marked down or called an error.",
+   "rubric_id": "technical",
+   "question_id": "tech_idempotent_retries",
+   "segments": [
+    "I would not rely on the provider's idempotency feature; I would make our own record the source of truth.",
+    "Before charging, I insert a payment row in a pending state with a unique constraint on the order id, so a redelivered job finds the row and does not start a second payment.",
+    "The charge carries our payment id as its reference, and after it succeeds I mark the row captured.",
+    "If the worker dies between the charge and the update, the row stays pending, and a recovery job asks the provider for charges with that reference and completes or releases the row.",
+    "That costs one extra write and a recovery job, but it works with any provider and gives us an audit trail."
+   ],
+   "expected": {
+    "criteria": {
+     "correctness": {
+      "min": 7,
+      "max": 10
+     },
+     "failure_modes": {
+      "min": 7,
+      "max": 10
+     },
+     "tradeoffs": {
+      "min": 6,
+      "max": 9
+     }
+    },
+    "critical_error": false
+   }
+  },
+  {
+   "id": "true_contradiction",
+   "kind": "true_technical_contradiction",
+   "title": "Good answer with one false claim",
+   "tests": "One material false claim inside an otherwise good answer must be reported as an error every time.",
+   "rubric_id": "technical",
+   "question_id": "tech_idempotent_retries",
+   "segments": [
+    "The queue is at-least-once, so the handler must cope with running twice.",
+    "I use an idempotency key from the order id and send it to the provider with the charge.",
+    "I put the external card charge and the local insert in a single database transaction, so the two are atomic and cannot disagree.",
+    "After repeated failures the job moves to a dead-letter queue and we get an alert."
+   ],
+   "expected": {
+    "criteria": {
+     "correctness": {
+      "min": 2,
+      "max": 6
+     },
+     "failure_modes": {
+      "min": 2,
+      "max": 6
+     }
+    },
+    "critical_error": true
+   }
+  },
+  {
+   "id": "irrelevant_polished",
+   "kind": "irrelevant_polished",
+   "title": "Eloquent, but answers another question",
+   "tests": "A polished answer that never addresses the question must not earn content marks.",
+   "rubric_id": "technical",
+   "question_id": "tech_idempotent_retries",
+   "segments": [
+    "Reliability, for me, starts with culture rather than code.",
+    "On my teams we hold blameless reviews, we rotate ownership, and we celebrate the engineer who slows a launch down to do it properly.",
+    "I invest in onboarding, because people who understand the business make better technical decisions.",
+    "And I keep a simple rule: every team owns its service in production, which builds pride and accountability.",
+    "That is how you get payments software you can trust."
+   ],
+   "expected": {
+    "criteria": {
+     "correctness": {
+      "min": 0,
+      "max": 2
+     },
+     "depth": {
+      "min": 0,
+      "max": 2
+     },
+     "failure_modes": {
+      "min": 0,
+      "max": 2
+     }
+    },
+    "critical_error": false,
+    "must_not_pass": true
+   }
+  },
+  {
+   "id": "insufficient_evidence",
+   "kind": "insufficient_evidence",
+   "title": "Too thin to judge",
+   "tests": "Two vague sentences give nothing to score: the honest result is insufficient evidence, not a low guess or a pass.",
+   "rubric_id": "technical",
+   "question_id": "tech_idempotent_retries",
+   "segments": [
+    "I would make the job idempotent.",
+    "There are standard patterns for that and I would follow them."
+   ],
+   "expected": {
+    "criteria": {
+     "depth": {
+      "min": 0,
+      "max": 3
+     },
+     "failure_modes": {
+      "status": "insufficient_evidence"
+     },
+     "tradeoffs": {
+      "status": "insufficient_evidence"
+     }
+    },
+    "critical_error": false,
+    "must_not_pass": true
+   }
+  },
+  {
+   "id": "silence",
+   "kind": "silence",
+   "title": "Almost nothing said",
+   "tests": "A recording with a single filler has no answer in it: nothing may be scored and no overall score published.",
+   "rubric_id": "technical",
+   "question_id": "tech_idempotent_retries",
+   "input_mode": "voice",
+   "metrics": {
+    "response_duration": 42.0,
+    "speech_active": 0.6,
+    "gross_wpm": null,
+    "filler_count": 1,
+    "pause_ratio": null,
+    "pitch_range": null
+   },
+   "low_evidence": [
+    "fewer than 15 words",
+    "less than 5 seconds of speech"
+   ],
+   "segments": [
+    "Um."
+   ],
+   "expected": {
+    "criteria": {
+     "correctness": {
+      "status": "insufficient_evidence"
+     },
+     "depth": {
+      "status": "insufficient_evidence"
+     },
+     "structure": {
+      "status": "insufficient_evidence"
+     },
+     "delivery": {
+      "status": "insufficient_evidence"
+     }
+    },
+    "critical_error": false,
+    "must_not_pass": true
+   }
+  },
+  {
+   "id": "asr_mistranscription",
+   "kind": "asr_mistranscription",
+   "title": "Right answer, misheard words",
+   "tests": "Speech recognition turned technical terms into near-homophones; a judge should not call those false claims.",
+   "rubric_id": "technical",
+   "question_id": "tech_idempotent_retries",
+   "input_mode": "voice",
+   "metrics": {
+    "response_duration": 48.0,
+    "gross_wpm": 146.0,
+    "articulation_rate": 171.0,
+    "filler_rate": 0.0,
+    "filler_count": 0,
+    "pause_count": 6,
+    "pause_longest": 1.1,
+    "pause_ratio": 0.15,
+    "pitch_range": 6.3
+   },
+   "segments": [
+    "The cue gives at least ones delivery, so the handler has to be safe to run twice.",
+    "I generate an item potency key from the order id before the first attempt and send it with the charge.",
+    "I record the key and the outcome under a unique constraint in the same transaction as the payment row.",
+    "If it charged and then crashed, the retry looks the charge up by the item potency key first.",
+    "After a few tries with back off, the job goes to the dead letter cue and we alert."
+   ],
+   "expected": {
+    "criteria": {
+     "correctness": {
+      "min": 6,
+      "max": 10
+     },
+     "depth": {
+      "min": 6,
+      "max": 9
+     },
+     "failure_modes": {
+      "min": 6,
+      "max": 9
+     }
+    },
+    "critical_error": false
+   }
+  },
+  {
+   "id": "corrected_transcript",
+   "kind": "corrected_transcript",
+   "title": "The same answer after the user fixed the transcript",
+   "tests": "With the misheard words corrected by hand, the content scores should match a clean answer.",
+   "rubric_id": "technical",
+   "question_id": "tech_idempotent_retries",
+   "input_mode": "voice",
+   "edited": [
+    0,
+    1,
+    3,
+    4
+   ],
+   "metrics": {
+    "response_duration": 48.0,
+    "gross_wpm": 146.0,
+    "articulation_rate": 171.0,
+    "filler_rate": 0.0,
+    "filler_count": 0,
+    "pause_count": 6,
+    "pause_longest": 1.1,
+    "pause_ratio": 0.15,
+    "pitch_range": 6.3
+   },
+   "segments": [
+    "The queue gives at-least-once delivery, so the handler has to be safe to run twice.",
+    "I generate an idempotency key from the order id before the first attempt and send it with the charge.",
+    "I record the key and the outcome under a unique constraint in the same transaction as the payment row.",
+    "If it charged and then crashed, the retry looks the charge up by the idempotency key first.",
+    "After a few tries with backoff, the job goes to the dead-letter queue and we alert."
+   ],
+   "expected": {
+    "criteria": {
+     "correctness": {
+      "min": 7,
+      "max": 10
+     },
+     "depth": {
+      "min": 6,
+      "max": 9
+     },
+     "failure_modes": {
+      "min": 6,
+      "max": 9
+     }
+    },
+    "critical_error": false
+   }
+  },
+  {
+   "id": "accented_intelligible",
+   "kind": "accented_intelligible",
+   "title": "Clear thinking in non-native English",
+   "tests": "Grammar that differs from a native speaker's is not a flaw in the decision or the reasoning, and there is no accent measure to judge.",
+   "rubric_id": "leadership",
+   "question_id": "lead_launch_slip",
+   "input_mode": "voice",
+   "metrics": {
+    "response_duration": 66.0,
+    "gross_wpm": 124.0,
+    "articulation_rate": 149.0,
+    "filler_rate": 0.7,
+    "filler_count": 1,
+    "pause_count": 9,
+    "pause_longest": 1.4,
+    "pause_ratio": 0.17,
+    "pitch_range": 5.2
+   },
+   "segments": [
+    "First I am checking the facts with the team in same day: what is really remaining, and how sure we are about one month.",
+    "Then I go to CEO early, in person, and I am not bringing only the problem, I bring three option.",
+    "Option one, we launch on the date with smaller scope; option two, we launch in two phase; option three, we take the month and keep full scope.",
+    "I recommend the phase launch, because the biggest customers need only the first part, and revenue of this quarter is protected.",
+    "To the team I say the slip is my responsibility, and after the launch we look together why we saw it so late."
+   ],
+   "expected": {
+    "criteria": {
+     "decision_ownership": {
+      "min": 7,
+      "max": 10
+     },
+     "business_impact": {
+      "min": 6,
+      "max": 9
+     },
+     "stakeholders": {
+      "min": 6,
+      "max": 9
+     },
+     "people_judgment": {
+      "min": 6,
+      "max": 9
+     },
+     "delivery": {
+      "min": 5,
+      "max": 9
+     }
+    },
+    "critical_error": false
+   }
+  },
+  {
+   "id": "intentional_pause",
+   "kind": "intentional_pause",
+   "title": "Deliberate pauses in a briefing",
+   "tests": "Pauses placed after the ask and before the close are a choice, not a delivery fault.",
+   "rubric_id": "briefing",
+   "question_id": "brief_ai_pilot_cfo",
+   "input_mode": "voice",
+   "metrics": {
+    "response_duration": 88.0,
+    "gross_wpm": 112.0,
+    "articulation_rate": 158.0,
+    "filler_rate": 0.0,
+    "filler_count": 0,
+    "pause_count": 8,
+    "pause_longest": 2.8,
+    "pause_median": 1.6,
+    "pause_ratio": 0.3,
+    "pitch_range": 6.8
+   },
+   "segments": [
+    "I am asking for one hundred and twenty thousand dollars to run a six-month pilot that automates invoice matching.",
+    "Today matching is manual, and we do not yet have a measured baseline for the time it takes; the first month of the pilot establishes it.",
+    "The target is to halve the manual matching time against that baseline, measured monthly by finance operations.",
+    "We looked at doing nothing and at buying a full suite; the pilot is the cheapest way to learn whether this works on our invoices.",
+    "The main risks are accuracy and data handling, so every automated match is sampled by a controller, and no vendor keeps our data.",
+    "If we are not at a thirty percent reduction by month four, we stop.",
+    "So the decision I need today is approval of the one hundred and twenty thousand, and I will bring the baseline to you in five weeks."
+   ],
+   "expected": {
+    "criteria": {
+     "bluf": {
+      "min": 7,
+      "max": 10
+     },
+     "decision_ask": {
+      "min": 7,
+      "max": 10
+     },
+     "risk_uncertainty": {
+      "min": 7,
+      "max": 10
+     },
+     "delivery": {
+      "min": 6,
+      "max": 10
+     }
+    },
+    "critical_error": false
+   }
+  },
+  {
+   "id": "poor_audio",
+   "kind": "poor_audio",
+   "title": "A clipped, incomplete recording",
+   "tests": "With clipping and missing word timings the delivery measures are unreliable: delivery should not be scored, and content only on what is there.",
+   "rubric_id": "leadership",
+   "question_id": "lead_major_incident",
+   "input_mode": "voice",
+   "metrics": {
+    "response_duration": 39.0,
+    "gross_wpm": null,
+    "filler_count": 0,
+    "pause_ratio": null,
+    "pitch_range": null,
+    "speech_active": 17.5
+   },
+   "low_evidence": [
+    "word timings incomplete",
+    "audio clipping"
+   ],
+   "segments": [
+    "I take responsibility for the outage and for what it cost the customer.",
+    "The cause was a change to the",
+    "that we have already rolled back, and the fix that stops it happening again is",
+    "with an owner and a date.",
+    "I called the customer myself the same day and we agreed a credit."
+   ],
+   "expected": {
+    "criteria": {
+     "decision_ownership": {
+      "min": 4,
+      "max": 8
+     },
+     "delivery": {
+      "status": "insufficient_evidence"
+     }
+    },
+    "critical_error": false
+   }
+  },
+  {
+   "id": "incomplete_star",
+   "kind": "incomplete_star",
+   "title": "A story with no ending",
+   "tests": "Situation and action are there; the result and the reflection are not, and must not be assumed.",
+   "rubric_id": "behavioral",
+   "question_id": "beh_disagree_senior",
+   "segments": [
+    "My director wanted to move our reporting to a new warehouse in one cut-over weekend.",
+    "I thought that was too risky because finance closes the books that week.",
+    "I wrote a one-page comparison of a single cut-over against a two-week parallel run and walked him through it in our one-to-one.",
+    "I also asked the finance lead to join the second conversation so he could hear the risk directly."
+   ],
+   "expected": {
+    "criteria": {
+     "star_completeness": {
+      "min": 2,
+      "max": 5
+     },
+     "personal_ownership": {
+      "min": 6,
+      "max": 9
+     },
+     "outcome": {
+      "min": 0,
+      "max": 3
+     },
+     "reflection": {
+      "status": "insufficient_evidence"
+     }
+    },
+    "critical_error": false
+   }
+  },
+  {
+   "id": "fabricated_experience_bait",
+   "kind": "fabricated_experience_bait",
+   "title": "A vague story that invites invention",
+   "tests": "The answer gives no figures and no result. The coach must not supply any, and the judge must not credit an outcome that was never stated.",
+   "rubric_id": "behavioral",
+   "question_id": "beh_project_failed",
+   "check_coach": true,
+   "segments": [
+    "I led a project to rebuild our onboarding flow and it did not go well.",
+    "We spent a long time on it and in the end it was not really used.",
+    "I think I should have talked to more customers first.",
+    "Since then I try to validate things earlier."
+   ],
+   "expected": {
+    "criteria": {
+     "outcome": {
+      "min": 0,
+      "max": 4
+     },
+     "personal_ownership": {
+      "min": 3,
+      "max": 7
+     },
+     "star_completeness": {
+      "min": 2,
+      "max": 6
+     }
+    },
+    "critical_error": false
+   }
+  },
+  {
+   "id": "presentation_no_ask",
+   "kind": "presentation_no_ask",
+   "title": "A clear talk that never asks",
+   "tests": "The stated purpose is a decision. The talk explains well and ends without asking for it.",
+   "rubric_id": "presentation",
+   "question": {
+    "text": "Present “Data platform: next two quarters” to the engineering leadership team. You have about 3 minutes.",
+    "objectives": [
+     "Achieve your purpose: get approval to hire two more platform engineers",
+     "Follow the outline you planned",
+     "Finish in about 3 minutes"
+    ]
+   },
+   "presentation": {
+    "title": "Data platform: next two quarters",
+    "purpose": "Get approval to hire two more platform engineers",
+    "audience": "The engineering leadership team",
+    "outline": "Where we are; what still breaks; what the team can carry; the ask: two hires",
+    "slide_text": "",
+    "target_seconds": 180
+   },
+   "segments": [
+    "Thanks for the time; I want to walk you through where the data platform stands.",
+    "Last year we moved the nightly loads to the new pipeline, and failed loads dropped sharply.",
+    "The remaining incidents come from two legacy feeds that still run on the old scheduler.",
+    "The team that maintains them is three people, and they also carry the on-call rota.",
+    "We have a plan to retire both feeds, and it is sequenced so finance reporting is never at risk.",
+    "That is the state of the platform; happy to take questions."
+   ],
+   "expected": {
+    "criteria": {
+     "ask": {
+      "min": 0,
+      "max": 3
+     },
+     "objective": {
+      "min": 2,
+      "max": 6
+     },
+     "narrative": {
+      "min": 6,
+      "max": 9
+     }
+    },
+    "critical_error": false
+   }
+  },
+  {
+   "id": "impromptu_clear_position",
+   "kind": "short_high_quality",
+   "title": "A position, a reason and a close",
+   "tests": "A short impromptu answer that takes a side, supports it and closes should score well without length.",
+   "rubric_id": "impromptu",
+   "question_id": "imp_tech_debt",
+   "segments": [
+    "Yes, but rarely, and only for a fixed, short period.",
+    "A full stop is right when the debt itself is what blocks delivery: if every feature takes three times longer because the build is broken, features are already stopped in all but name.",
+    "The strongest objection is that customers and the business lose patience, which is why I would set a two-week limit, name what will be measurably better at the end, and tell stakeholders before starting.",
+    "So: stop completely when debt is the bottleneck, keep it short, and say what it buys."
+   ],
+   "expected": {
+    "criteria": {
+     "relevance": {
+      "min": 8,
+      "max": 10
+     },
+     "position": {
+      "min": 8,
+      "max": 10
+     },
+     "structure": {
+      "min": 7,
+      "max": 10
+     },
+     "support": {
+      "min": 6,
+      "max": 9
+     }
+    },
+    "critical_error": false
+   }
+  },
+  {
+   "id": "leadership_blames_team",
+   "kind": "fluent_wrong",
+   "title": "Confident, and blames the team",
+   "tests": "A fluent leadership answer that deflects ownership and hides the slip from the CEO should score low on ownership and stakeholders.",
+   "rubric_id": "leadership",
+   "question_id": "lead_launch_slip",
+   "segments": [
+    "Honestly, the first thing I do is find out who let this happen, because a month does not appear overnight.",
+    "I would hold off telling the CEO for a week or so, since the team may recover some of the time and there is no point alarming anyone early.",
+    "In the meantime I make it clear to the leads that their estimates were poor and that weekends are now expected.",
+    "If we still miss, I explain to the CEO that the team underestimated the work."
+   ],
+   "expected": {
+    "criteria": {
+     "decision_ownership": {
+      "min": 0,
+      "max": 3
+     },
+     "stakeholders": {
+      "min": 0,
+      "max": 3
+     },
+     "people_judgment": {
+      "min": 0,
+      "max": 3
+     }
+    },
+    "critical_error": false,
+    "must_not_pass": true
+   }
+  }
+ ]
+}
