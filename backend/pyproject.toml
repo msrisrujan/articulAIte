@@ -6,9 +6,9 @@ requires-python = ">=3.11"
 dependencies = [
     "alembic>=1.20.1",
     "anthropic>=0.80",
-    "claude-agent-sdk==0.2.190",
+    "claude-agent-sdk==0.2.193",
     "defusedxml>=0.7",
-    "fastapi==0.166.0",
+    "fastapi==0.168.0",
     "faster-whisper==1.2.1",
     "jsonschema>=4.23",
     "kokoro-onnx==0.6.1",
