@@ -76,7 +76,7 @@ def test_a_backup_is_restored_into_a_fresh_data_folder_and_the_app_runs_on_it(
     assert (
         made["recordings_included"] and made["restorable"] and made["app_version"] == app_package.__version__
     )
-    assert made["schema_revision"] == "0007" and made["files"] == 3 and made["recordings_missing"] == 0
+    assert made["schema_revision"] == "0008" and made["files"] == 3 and made["recordings_missing"] == 0
     assert made["counts"] == {
         "sessions": 2,
         "answers": 2,
@@ -102,7 +102,7 @@ def test_a_backup_is_restored_into_a_fresh_data_folder_and_the_app_runs_on_it(
     fresh = tmp_path / "restored"
     result = backup_service.restore_backup(folder, fresh)
     assert result["counts"]["sessions"] == 2 and result["recordings_restored"] == 2
-    assert result["recordings_not_in_backup"] == 0 and result["schema_revision"] == "0007"
+    assert result["recordings_not_in_backup"] == 0 and result["schema_revision"] == "0008"
     assert sorted(p.name for p in (fresh / "media").iterdir()) == media_files(settings)
     with open_app(fresh, gateway) as restored:
         history = restored.get("/api/v1/history").json()
@@ -241,7 +241,7 @@ def test_a_backup_from_an_older_schema_is_brought_up_to_date_on_restore(settings
     assert made["schema_revision"] == "0005" and made["counts"]["rubric_versions"] == 1
     folder = settings.data_dir / "backups" / made["name"]
     result = backup_service.restore_backup(folder, tmp_path / "upgraded")
-    assert (result["from_schema_revision"], result["schema_revision"]) == ("0005", "0007")
+    assert (result["from_schema_revision"], result["schema_revision"]) == ("0005", "0008")
     con = sqlite3.connect(tmp_path / "upgraded" / "articulaite.sqlite3")
     assert con.execute("SELECT origin FROM rubric_version").fetchall() == [("seed",)]
     assert con.execute("SELECT action FROM audit_event").fetchall() == [("backup.restored",)]

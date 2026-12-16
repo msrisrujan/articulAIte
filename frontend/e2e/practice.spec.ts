@@ -17,7 +17,14 @@ test("typed answer: sample report, retake comparison, export and confirmed delet
   const id = await startSession(page, /Technical deep dive/);
   expect((await events).headers()["content-type"]).toContain("text/event-stream"); // live updates are connected
   await typeAnswer(page);
-  await expect(page.getByRole("heading", { name: "Feedback" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Full feedback" })).toBeVisible();
+  // Quick feedback sits on top: the score, what to fix first and what to keep, labelled as sample data.
+  const quick = page.getByRole("region", { name: "Quick feedback" });
+  await expect(quick).toBeVisible();
+  await expect(quick.getByRole("heading", { name: "Fix first" })).toBeVisible();
+  await expect(quick.getByText("Sample data.")).toBeVisible();
+  await quick.getByRole("link", { name: "Full feedback" }).click();
+  await expect(page).toHaveURL(/#full-feedback$/);
   // Mock mode output is labelled as sample data, and a typed answer has no delivery score.
   await expect(page.getByText("no model judged this answer")).toBeVisible();
   await expect(page.getByText("Typed answer: delivery was not assessed.")).toBeVisible();
@@ -76,7 +83,7 @@ test("recorded answer with a simulated microphone: transcript, measurements, pla
   await expect(page.getByText(/Recorded 0:0[3-9]/)).toBeVisible();
   await page.getByRole("button", { name: "Submit answer" }).click();
 
-  await expect(page.getByRole("heading", { name: "Feedback" })).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByRole("heading", { name: "Full feedback" })).toBeVisible({ timeout: 45_000 });
   // The transcript came from the test speech provider and says so; nothing is passed off as real.
   await expect(page.getByText("This transcript is sample text, not what was said in the recording.")).toBeVisible();
   await expect(page.getByText("no model judged this answer")).toBeVisible();
@@ -97,7 +104,7 @@ test("recorded answer with a simulated microphone: transcript, measurements, pla
   await expect(page.getByText("The recording for this answer was deleted.")).toBeVisible();
   await expect(audio).toHaveCount(0);
   expect((await page.request.get(src as string)).status()).toBe(404);
-  await expect(page.getByRole("heading", { name: "Feedback" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Full feedback" })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Play from/ })).toHaveCount(0);
 });
 
@@ -129,7 +136,7 @@ test("blocked microphone falls back to upload, and an unreadable file fails clea
   await page.getByLabel("Upload audio").check();
   await page.getByLabel(/Audio or video file/).setInputFiles(UPLOAD);
   await page.getByRole("button", { name: "Submit file" }).click();
-  await expect(page.getByRole("heading", { name: "Feedback" })).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByRole("heading", { name: "Full feedback" })).toBeVisible({ timeout: 45_000 });
   await expect(page.getByRole("region", { name: "Delivery measurements" })).toBeVisible();
 });
 
@@ -143,7 +150,7 @@ test("a browser with no recorder says so and still takes a typed answer", async 
     "This browser cannot record audio. Upload a file or type your answer instead.",
   );
   await typeAnswer(page);
-  await expect(page.getByRole("heading", { name: "Feedback" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Full feedback" })).toBeVisible();
 });
 
 test("mock interview: nothing scored is shown until the session is finished", async ({ page }) => {
@@ -166,7 +173,7 @@ test("mock interview: nothing scored is shown until the session is finished", as
   // While it runs: no score, no report, no measurements, anywhere on the page.
   const body = await page.locator("main").innerText();
   expect(body).not.toMatch(/\/ 100|\/ 10\b|Coverage \d/);
-  await expect(page.getByRole("heading", { name: "Feedback" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Full feedback" })).toHaveCount(0);
 
   await page.getByRole("button", { name: "Skip this question" }).click();
   await expect(page.getByText(/^Question 4 ·/)).toBeVisible();
@@ -178,7 +185,7 @@ test("mock interview: nothing scored is shown until the session is finished", as
   await expect(page.getByText("Skipped", { exact: true })).toBeVisible();
   await expect(page.getByText("Not answered", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: /Open the full feedback.*question 1$/ }).click();
-  await expect(page.getByRole("heading", { name: "Feedback" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Full feedback" })).toBeVisible();
   await expect(question(page)).toHaveText(first);
 });
 
@@ -199,10 +206,28 @@ test("pause, reload and resume keep the session where it was", async ({ page }) 
   await page.locator(`a[href="/practice/${id}"]`).click();
   await page.getByRole("button", { name: "Resume" }).click();
   await typeAnswer(page, "Yes. It pays off when the team is small. The risk is hidden coupling. So I would start there.");
-  await expect(page.getByRole("heading", { name: "Feedback" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Full feedback" })).toBeVisible();
   await page.reload(); // feedback survives a reload
-  await expect(page.getByRole("heading", { name: "Feedback" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Full feedback" })).toBeVisible();
   await expect(page.getByText(/Rubric\s+impromptu/)).toBeVisible();
+});
+
+test("settings: the hands-free pause is chosen with a slider", async ({ page, request }) => {
+  await page.goto("/settings");
+  const pause = page.getByRole("slider", { name: "End my answer after a pause of" });
+  await expect(pause).toBeVisible();
+  // Keyboard: Home is the shortest pause, each arrow step is half a second.
+  await pause.focus();
+  await page.keyboard.press("Home");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect(pause).toHaveAttribute("aria-valuetext", "3 seconds");
+  await expect(page.getByText("Pause length saved: 3 seconds.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("slider", { name: "End my answer after a pause of" })).toHaveValue("3");
+  // Put the default back for the other tests.
+  const { token } = (await (await request.get("/api/v1/local-token")).json()) as { token: string };
+  await request.put("/api/v1/settings", { headers: { "x-articulaite-token": token }, data: { hands_free_pause_s: 6 } });
 });
 
 test("settings are saved and validated", async ({ page }) => {
@@ -272,7 +297,7 @@ test("keyboard only, dark theme and a narrow screen", async ({ page }) => {
   await page.getByLabel("Your answer").fill("Yes. Small teams move faster. The cost is coordination. So keep them small.");
   await page.getByRole("button", { name: "Submit answer" }).focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { name: "Feedback" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Full feedback" })).toBeVisible();
   expect(await overflow()).toBeLessThanOrEqual(1);
 
   // A second attempt adds the widest thing on the page, the comparison tables. They

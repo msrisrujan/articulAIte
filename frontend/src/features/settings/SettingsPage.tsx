@@ -5,6 +5,7 @@ import { ConfirmButton } from "../../components/ConfirmButton";
 import type { Health, SmokeResult } from "../../types/api";
 import type { Purged, SettingsUpdate, SettingsView } from "../../types/practice";
 import { useSpeech, useVoices } from "../practice/useSpeech";
+import { PauseSlider, secondsText } from "../practice/PauseSlider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -330,22 +331,13 @@ export function SettingsPage() {
               />
               Use hands-free conversation
             </label>
-            <label>
-              End my answer after a pause of
-              <NativeSelect
-                value={String(settings.playback.hands_free_pause_s)}
-                disabled={saving}
-                onChange={(e) => void save({ hands_free_pause_s: Number(e.target.value) }, "Pause length saved.")}
-              >
-                {[...new Set([2, 3, 4, 5, 6, settings.playback.hands_free_pause_s])]
-                  .sort((a, b) => a - b)
-                  .map((s) => (
-                  <option key={s} value={String(s)}>
-                    {s} seconds
-                  </option>
-                ))}
-              </NativeSelect>
-            </label>
+            <PauseSlider
+              value={settings.playback.hands_free_pause_s}
+              onSave={(seconds) => save({ hands_free_pause_s: seconds }, `Pause length saved: ${secondsText(seconds)}.`)}
+            />
+            <p className="muted">
+              A longer pause gives you room to think mid-answer; a shorter one keeps the conversation quick.
+            </p>
           </div>
 
           <h2>Question playback</h2>

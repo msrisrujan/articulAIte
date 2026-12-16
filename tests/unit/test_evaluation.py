@@ -278,3 +278,69 @@ def test_runner_passes_role_budget_to_the_gateway(settings, factory):
     )
     asyncio.run(runner.run(call, None))
     assert gw.calls[0].max_budget_usd == settings.budget_for(AgentRole.DOMAIN_JUDGE) == 0.40
+
+
+def test_quick_feedback_is_handed_over_before_the_coach_runs(settings, factory):
+    """The quick view comes from the judges alone, so it is ready while the coach still writes."""
+    import asyncio
+
+    seen: list[tuple[dict, int]] = []
+    gw = MockGateway(
+        {
+            AgentRole.ARTICULATION_JUDGE: judge({"structure": 9}),
+            AgentRole.COACH: coach,
+            AgentRole.DOMAIN_JUDGE: judge({"correctness": 4, "tradeoffs": 6}),
+        }
+    )
+    runner = AgentRunner(gw, UsageLedger(factory, settings), settings)
+
+    async def on_scored(quick):
+        seen.append((quick, len(gw.calls)))
+
+    out = asyncio.run(evaluate(runner, make_input(), on_scored=on_scored))
+    ((quick, calls_then),) = seen
+    assert AgentRole.COACH not in [c.role for c in gw.calls[:calls_then]]
+    assert gw.calls[-1].role is AgentRole.COACH
+    assert out.quick == quick and quick["is_fixture"]
+    # Biggest weighted gap first: correctness 20 * (10 - 4) beats tradeoffs 15 * (10 - 6).
+    assert [f["criterion_id"] for f in quick["fixes"]] == ["correctness", "tradeoffs"]
+    assert quick["fixes"][0]["next_step"] == "a" and quick["fixes"][0]["score"] == 4
+    assert quick["keep"]["criterion_id"] == "structure" and quick["keep"]["score"] == 9
+    assert quick["keep"]["quote"] == QUOTE["quote"]  # only a quote the app verified
+    assert quick["score"]["final"] == out.score.final_score
+
+
+def test_quick_feedback_counts_a_missing_required_criterion_as_a_full_gap():
+    from app.domain.evidence import VerifiedJudgment
+    from app.domain.quick import quick_feedback
+    from app.domain.scoring import CriterionJudgment, CriterionStatus, aggregate
+
+    judgments = {
+        "correctness": VerifiedJudgment(
+            CriterionJudgment("correctness", CriterionStatus.INSUFFICIENT_EVIDENCE),
+            "",
+            ["Say what happens on a duplicate request"],
+            "",
+        ),
+        "depth": VerifiedJudgment(
+            CriterionJudgment("depth", CriterionStatus.SCORED, 5), "", [], "Go one level deeper"
+        ),
+        "structure": VerifiedJudgment(
+            CriterionJudgment("structure", CriterionStatus.SCORED, 9), "", [], "Keep it"
+        ),
+    }
+    score = aggregate(RUBRIC, [j.judgment for j in judgments.values()], InputMode.TEXT, [])
+    quick = quick_feedback(RUBRIC, score, judgments, is_fixture=False)
+    assert not quick["score"]["published"] and quick["score"]["final"] is None  # withheld, never 0
+    assert [(f["criterion_id"], f["score"], f["status"]) for f in quick["fixes"]] == [
+        ("correctness", None, "insufficient_evidence"),
+        ("depth", 5, "scored"),
+    ]
+    assert quick["fixes"][0]["next_step"] == "Say what happens on a duplicate request"
+    assert quick["keep"] == {
+        "criterion_id": "structure",
+        "name": quick["keep"]["name"],
+        "score": 9,
+        "quote": None,
+    }
+    assert quick["score"]["applicable_count"] == 7  # delivery is not assessed on a typed answer

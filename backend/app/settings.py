@@ -153,7 +153,7 @@ class Settings(BaseSettings):
     # `fixture` makes short silent clips for automated browser tests only.
     tts_provider: Literal["kokoro", "fixture"] = "kokoro"
     hands_free: bool = False
-    hands_free_pause_s: float = 3.0
+    hands_free_pause_s: float = 6.0
 
     # Optional: delete recordings (not transcripts or scores) this many days after an
     # answer. None keeps them until you delete them.

@@ -516,6 +516,30 @@ $ make e2e ARGS='--project=chromium --project=chromium-hands-free'
                    → 31 passed
 ```
 
+## Pause slider and quick feedback — built, not yet tried with real judges or on the Mac
+
+- **Pause length.** Hands-free now waits 6 seconds of silence by default (was 3). A slider in
+  Settings and next to **Hands-free** in the session bar sets 2 to 15 seconds in half
+  seconds; the API accepts 1.5 to 15. A value saved earlier is kept, so anyone who picked
+  3 seconds before keeps 3 until they move the slider.
+- **Quick feedback.** As soon as the judges are verified and the answer is scored, code in
+  `app/domain/quick.py` picks the score, up to two fixes (largest `weight × (10 − score)`,
+  a required criterion with no evidence counts as a full gap) and one strength with a
+  verified quote. No model writes it: every line is a judge's own "next time" or "missing"
+  item. It is saved on the running evaluation run (`quick_json`, migration 0008), announced
+  with an `evaluation.scored` event (ids only), shown at the top while the coach writes,
+  and kept in the report (schema 4). The full report below it is unchanged. Nothing is
+  shown while a session holds its feedback for the end, and sample results are labelled.
+
+### Commands run
+```text
+$ make lint, make typecheck, make build   → pass
+$ make test        → backend 348 passed, 3 skipped; frontend 57 passed
+$ make security-test → 49 passed
+$ npx playwright test --project=chromium --project=chromium-hands-free (all specs)
+                   → 32 passed (WebKit is not installed in this container)
+```
+
 ## Known limitations
 - Phase 1 is built but not complete: real speech recognition, a real microphone, real judges and Safari are unverified (see milestone 1b above).
 - Milestones 2a and 2b are built but have only run against sample model responses (see above).

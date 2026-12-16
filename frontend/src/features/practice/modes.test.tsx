@@ -53,7 +53,7 @@ function savedAttempt(): AttemptView {
     transcript: { id: "tr1", revision: 1, origin: "text_input", text: "I decided.", segments: [
       { id: "seg-0", start_ms: null, end_ms: null, text: "I decided.", edited: false },
     ] },
-    transcript_revisions: 1, metrics: null, evaluation: null, evaluation_is_stale: false, awaiting_end: true,
+    transcript_revisions: 1, metrics: null, evaluation: null, evaluation_is_stale: false, quick: null, awaiting_end: true,
     sample_transcript: false,
   };
 }
@@ -195,7 +195,8 @@ describe("session controls", () => {
     mockApi({ "GET /sessions/s1": answered, "GET /attempts/a1": savedAttempt(), "GET /settings": settings });
     open("/practice/s1");
     expect(await screen.findByText(/Answer saved. You will get feedback on it when you finish/)).toBeTruthy();
-    expect(screen.queryByRole("heading", { name: "Feedback" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Full feedback" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Quick feedback" })).toBeNull();
     expect(screen.queryByRole("region", { name: "Delivery measurements" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Ask me a follow-up" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Evaluate again" })).toBeNull();

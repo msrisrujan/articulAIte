@@ -32,7 +32,7 @@ class SettingsUpdate(BaseModel):
     voice_engine: Literal["auto", "browser", "local"] | None = None
     tts_kokoro_voice: str | None = Field(default=None, pattern=r"^[a-z]{2}_[a-z]{2,20}$")
     hands_free: bool | None = None
-    hands_free_pause_s: float | None = Field(default=None, ge=1.5, le=8)
+    hands_free_pause_s: float | None = Field(default=None, ge=1.5, le=15)
     audio_retention_days: int | None = Field(default=None, ge=1, le=3650)
     keep_audio_forever: bool | None = None  # true clears audio_retention_days
 

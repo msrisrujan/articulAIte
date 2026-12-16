@@ -354,6 +354,9 @@ class EvaluationRun(Base):
     # request), rubric (scored again with a chosen rubric version) or dispute.
     trigger: Mapped[str] = mapped_column(String(20), default="first")
     dispute_id: Mapped[str | None] = mapped_column(String(36))  # the dispute this run answers
+    # Quick feedback (app.domain.quick), written once when the judges finish and before the
+    # coach runs, so the answer's main fixes can be shown while the full report is written.
+    quick_json: Mapped[dict[str, Any] | None] = mapped_column(JSON)
     created_at: Mapped[datetime] = _created()
 
 

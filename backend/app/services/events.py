@@ -25,6 +25,7 @@ EVENT_TYPES = frozenset(
         "transcript.ready",
         "metrics.ready",
         "question.ready",
+        "evaluation.scored",  # the judges finished; quick feedback is ready, the coach is writing
         "evaluation.ready",
         "report.ready",
         "session.updated",

@@ -210,7 +210,7 @@ def test_the_judge_reads_only_approved_excerpts_and_the_report_links_them(client
 
     view = client.get(f"/api/v1/attempts/{a['id']}").json()["evaluation"]
     rep = view["report"]
-    assert view["invalidated_reason"] is None and rep["schema"] == 3
+    assert view["invalidated_reason"] is None and rep["schema"] == 4
     assert rep["sources"] == [
         {
             "ref": "S1",
