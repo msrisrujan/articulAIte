@@ -359,8 +359,19 @@ async def evaluate_attempt(ctx: AppContext, job: Job) -> None:
         question_status = question.status if question else None
         _emit(ctx, db, attempt, "job.started", job_id=job.id, job_type=job.type)
 
+    async def scored(quick: dict[str, Any]) -> None:
+        # Show the main fixes now; the coach's report follows. Ids only go in the event.
+        if fixture_speech:
+            quick = {**quick, "is_fixture": True}
+        with ctx.factory() as db, db.begin():
+            live_run, live_attempt = db.get(EvaluationRun, run_id), db.get(Attempt, attempt_id)
+            if live_run is None or live_attempt is None or live_run.status != "running":
+                return
+            live_run.quick_json = quick
+            _emit(ctx, db, live_attempt, "evaluation.scored", job_id=job.id, run_id=run_id)
+
     try:
-        outcome = await evaluate(ctx.runner, inp)
+        outcome = await evaluate(ctx.runner, inp, on_scored=scored)
     except BaseException:
         with ctx.factory() as db, db.begin():
             failed_run, failed_attempt = db.get(EvaluationRun, run_id), db.get(Attempt, attempt_id)

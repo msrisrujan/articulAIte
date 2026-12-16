@@ -14,7 +14,8 @@ from app.knowledge.chunking import locator_label
 from app.knowledge.retrieve import excerpt_json
 from app.services.evaluation import EvaluationInput, EvaluationOutcome
 
-REPORT_SCHEMA = 3  # 2: claim_checks, sources, the source behind a critical error. 3: rubric.role_level
+# 2: claim_checks, sources, the source behind a critical error. 3: rubric.role_level. 4: quick
+REPORT_SCHEMA = 4
 
 
 def evidence_json(e: VerifiedEvidence, evidence_id: str | None = None) -> dict[str, Any]:
@@ -85,6 +86,8 @@ def build_report(
             # The role level whose weights were used, or None for the rubric's own weights.
             "role_level": inp.role_level,
         },
+        # The quick view of the same judgments, labelled like the rest of the report.
+        "quick": {**out.quick, "is_fixture": out.is_fixture} if out.quick else None,
         "question": {
             "text": inp.question_text,
             "objectives": inp.objectives,

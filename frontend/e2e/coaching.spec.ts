@@ -63,7 +63,7 @@ test("presentation rehearsal is set up by you and judged on what you said", asyn
       "Nine of twelve pipelines have moved and the window is now met. " +
       "I am asking you to approve moving the last three pipelines next quarter.",
   );
-  await expect(page.getByRole("heading", { name: "Feedback" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Full feedback" })).toBeVisible();
   await expect(page.getByText("no model judged this answer")).toBeVisible();
   await expect(page.getByRole("heading", { name: /Narrative structure/ })).toBeVisible();
   // A rehearsal is one talk: no follow-up and no next question, only another run-through.

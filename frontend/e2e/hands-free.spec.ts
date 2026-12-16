@@ -6,7 +6,7 @@ import { api, clearData, question, startSession } from "./helpers";
 test.afterEach(async ({ request }) => {
   // Every browser test shares one database: leave the setting as it was.
   const { token } = (await (await request.get("/api/v1/local-token")).json()) as { token: string };
-  await request.put("/api/v1/settings", { headers: { "x-articulaite-token": token }, data: { hands_free: false } });
+  await request.put("/api/v1/settings", { headers: { "x-articulaite-token": token }, data: { hands_free: false, hands_free_pause_s: 6 } });
 });
 
 test("hands-free: listens by itself, ends the answer on a pause and asks the next question", async ({
@@ -25,6 +25,8 @@ test("hands-free: listens by itself, ends the answer on a pause and asks the nex
   await startSession(page, /Technical deep dive/, { feedbackAtEnd: true });
   const first = await question(page).textContent();
   await expect(page.getByRole("checkbox", { name: "Hands-free" })).toBeChecked();
+  // The pause can be changed from the session bar too.
+  await expect(page.getByRole("slider", { name: "Pause" })).toHaveAttribute("aria-valuetext", "2 seconds");
 
   // No button pressed: the microphone opens once the question has been read.
   await expect(page.getByRole("button", { name: /I'm done/ })).toBeVisible({ timeout: 20_000 });

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -30,6 +31,7 @@ from app.domain.evidence import (
     verify_judgment,
 )
 from app.domain.facts import PLACEHOLDER, figures, guard_figures
+from app.domain.quick import quick_feedback
 from app.domain.scoring import InputMode, ScoreResult, aggregate
 from app.questions import AnswerKey
 from app.rubrics.registry import Criterion, RubricDefinition
@@ -99,6 +101,8 @@ class EvaluationOutcome:
     judges_asked: int = 0
     judges_usable: int = 0
     figures_replaced: int = 0
+    # Quick feedback (app.domain.quick), built in code from the judges' verified output.
+    quick: dict[str, Any] | None = None
 
     @property
     def failed(self) -> bool:
@@ -226,10 +230,21 @@ def _parse_judge(result: AgentResult) -> JudgeOutput | None:
         return None
 
 
+OnScored = Callable[[dict[str, Any]], Awaitable[None]]
+
+
 async def evaluate(
-    runner: AgentRunner, inp: EvaluationInput, *, with_coach: bool = True
+    runner: AgentRunner,
+    inp: EvaluationInput,
+    *,
+    with_coach: bool = True,
+    on_scored: OnScored | None = None,
 ) -> EvaluationOutcome:
-    """``with_coach=False`` stops after scoring (the calibration runner measures judges)."""
+    """``with_coach=False`` stops after scoring (the calibration runner measures judges).
+
+    ``on_scored`` receives the quick feedback as soon as the judges are verified and the
+    answer is scored, before the coach runs, so the caller can show it right away.
+    """
     plan = list(split_criteria(inp.rubric, inp.input_mode).items())
     # The judges run independently and never see each other's output.
     results = await asyncio.gather(
@@ -318,6 +333,10 @@ async def evaluate(
             judges_asked=len(plan),
         )
 
+    quick = quick_feedback(inp.rubric, score, judgments, is_fixture=is_fixture)
+    if on_scored is not None:
+        await on_scored(quick)
+
     coach: CoachOutput | None = None
     replaced = 0
     if score.assessed_count and with_coach:
@@ -348,6 +367,7 @@ async def evaluate(
         judges_asked=len(plan),
         judges_usable=usable,
         figures_replaced=replaced,
+        quick=quick,
     )
 
 

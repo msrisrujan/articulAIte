@@ -6,6 +6,7 @@ type S = components["schemas"];
 export type SessionView = S["SessionView"];
 export type TurnView = S["TurnView"];
 export type AttemptView = S["AttemptView"];
+export type QuickFeedback = S["QuickFeedbackView"];
 export type QuestionView = S["QuestionView"];
 export type MetricsView = S["MetricsView"];
 export type ModeView = S["ModeView"];
