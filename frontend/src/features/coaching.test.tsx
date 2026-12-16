@@ -60,7 +60,7 @@ function coverage(over: Partial<PlanView["competencies"][number]["coverage"]> = 
 }
 
 const plan: PlanView = {
-  id: "p1", target_role: "Director of Data", role_level: "Director", style: "panel", minutes: 45, difficulty: 3,
+  id: "p1", target_role: "Engineering Manager", role_level: "Director", style: "panel", minutes: 45, difficulty: 3,
   created_at: "2026-12-10T15:00:00+00:00", competency_count: 2, question_count: 2, session_count: 1,
   mapper: "keywords", is_fixture: false, notes: [], job_description: "Build pipelines with CDC. Handle conflict.",
   competencies: [
@@ -161,13 +161,13 @@ describe("interview lab", () => {
     expect(build.disabled).toBe(true);
     // In mock mode nothing offers to send the text to a model.
     expect(screen.queryByLabelText(/Also ask the model/)).toBeNull();
-    fireEvent.change(screen.getByLabelText("Target role"), { target: { value: "Director of Data" } });
+    fireEvent.change(screen.getByLabelText("Target role"), { target: { value: "Engineering Manager" } });
     fireEvent.change(screen.getByLabelText("Job description"), {
       target: { value: "Build pipelines with CDC from operational systems. Handle conflict across teams." },
     });
     fireEvent.click(screen.getByLabelText(/A panel/));
     fireEvent.click(build);
-    expect(await screen.findByRole("heading", { name: "Interview plan: Director of Data (Director)" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Interview plan: Engineering Manager (Director)" })).toBeTruthy();
     expect(posted(calls, "/interviews/plans")).toMatchObject({ style: "panel", minutes: 45, use_model: false });
 
     const table = within(screen.getByRole("table", { name: /Competencies found/ }));
@@ -201,13 +201,13 @@ describe("interview lab", () => {
     expect(screen.getByText(/The text stays on this computer unless you tick the box below\./)).toBeTruthy();
     expect(screen.getByText(/That request carries your target role\./)).toBeTruthy();
     expect(screen.getByText(/Without the box, no part of the job description is sent\./)).toBeTruthy();
-    fireEvent.change(screen.getByLabelText("Target role"), { target: { value: "Director of Data" } });
+    fireEvent.change(screen.getByLabelText("Target role"), { target: { value: "Engineering Manager" } });
     fireEvent.change(screen.getByLabelText("Job description"), {
       target: { value: "Build pipelines with CDC from operational systems. Handle conflict across teams." },
     });
     fireEvent.click(ask);
     fireEvent.click(screen.getByRole("button", { name: "Build interview plan" }));
-    await screen.findByRole("heading", { name: "Interview plan: Director of Data (Director)" });
+    await screen.findByRole("heading", { name: "Interview plan: Engineering Manager (Director)" });
     expect(posted(calls, "/interviews/plans")).toMatchObject({ use_model: true });
   });
 });
