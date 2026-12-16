@@ -9,6 +9,11 @@ updates:
     directory: /frontend
     schedule:
       interval: weekly
+    ignore:
+      # TypeScript 7 (the native compiler) is not yet supported by openapi-typescript,
+      # which `make api-types` needs. Revisit when it allows typescript 7.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
