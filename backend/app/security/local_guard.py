@@ -17,7 +17,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 from starlette.types import ASGIApp
 
-LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "[::1]", "testserver"}
+LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "[::1]"}
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 TOKEN_HEADER = "x-articulaite-token"  # noqa: S105 - header name, not a secret
 

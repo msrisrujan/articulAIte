@@ -78,7 +78,13 @@ def test_every_route_that_changes_something_needs_the_local_token_and_an_allowed
             method, fill(path), json={}, headers={"host": "evil.example", "x-articulaite-token": token}
         )
         assert r.status_code == 421 and r.json()["code"] == "bad_host", (method, path)
-    for host in ("127.0.0.1.evil.example", "localhost.evil.example:8765", "evil.example:8765", ""):
+    for host in (
+        "127.0.0.1.evil.example",
+        "localhost.evil.example:8765",
+        "evil.example:8765",
+        "testserver",
+        "",
+    ):
         assert client.get("/api/v1/local-token", headers={"host": host}).status_code == 421, host
 
 
